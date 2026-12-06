@@ -1,0 +1,50 @@
+[
+  {
+    "label": 19,
+    "name": "label_19",
+    "voxels": 4598,
+    "volume_ml": 4.6,
+    "triangles": 4736,
+    "centroid_m": [
+      -0.0006,
+      -0.103,
+      -0.0074
+    ]
+  },
+  {
+    "label": 20,
+    "name": "label_20",
+    "voxels": 687,
+    "volume_ml": 0.7,
+    "triangles": 1292,
+    "centroid_m": [
+      -0.001,
+      -0.1187,
+      -0.006
+    ]
+  },
+  {
+    "label": 21,
+    "name": "label_21",
+    "voxels": 4956,
+    "volume_ml": 5.0,
+    "triangles": 5036,
+    "centroid_m": [
+      -0.001,
+      -0.0969,
+      0.0096
+    ]
+  },
+  {
+    "label": 50,
+    "name": "label_50",
+    "voxels": 1569300,
+    "volume_ml": 1569.3,
+    "triangles": 20000,
+    "centroid_m": [
+      -0.0003,
+      -0.0022,
+      -0.0023
+    ]
+  }
+]
