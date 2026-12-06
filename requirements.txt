@@ -1,0 +1,8 @@
+# Local tools only. TotalSegmentator and FastSurfer run in Modal images (see seg_modal.py).
+modal>=1.7
+nibabel>=5.4
+numpy>=2.0
+scikit-image>=0.26
+trimesh>=4.0
+fast-simplification>=0.1   # trimesh quadric decimation
+pytest>=8

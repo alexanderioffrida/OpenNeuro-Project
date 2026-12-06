@@ -1,3 +1,11 @@
+"""Mesh each label of a segmentation mask into GLB files, a combined scene.glb and a manifest.json.
+
+Label names (and colours, when the atlas has them) come from the mask's <mask>_labels.json sidecar,
+written by seg_modal.py. Pass --labels to use another file.
+
+  python mesh_masks.py masks/sub-01_ses-mri_T1w_mask.nii.gz meshes/sub-01
+  python mesh_masks.py masks/sub-01_ses-mri_T1w_brain.nii.gz meshes/sub-01_brain
+"""
 import argparse
 import colorsys
 import json
@@ -8,16 +16,19 @@ import numpy as np
 import trimesh
 from skimage import measure
 
+from labels import group, hemisphere, read_labels, sidecar_path
+
 MIN_VOXELS = 200
 FACE_LIMIT = 20_000
 SMOOTH_ITERATIONS = 10
 
-def label_names(task):
-    try: 
-        from totalsegmentator.map_to_binary import class_map
-        return class_map(task)
-    except Exception:
+def load_labels(mask_path, override=None):
+    path = override or sidecar_path(mask_path)
+    if not path.exists():
+        print(f"warning: no label sidecar at {path}; structures will be named label_<id>.\n"
+              f"         Re-run seg_modal.py to write it, or pass --labels.")
         return {}
+    return read_labels(path)
 
 def structure_mesh(mask, affine, origin_mm):
     padded = np.pad(mask, 2) # 3D BINARY VOLUME
@@ -45,12 +56,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("mask", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--task", default="total_mr", help="TotalSegmentator task, for label names")
+    parser.add_argument("--labels", type=Path, help="label JSON (default: <mask>_labels.json beside the mask)")
     args = parser.parse_args()
 
     img = nib.load(args.mask)
     data = np.asanyarray(img.dataobj).astype(np.int32)
-    names = label_names(args.task)
+    label_info = load_labels(args.mask, args.labels)
     ml_per_voxel = abs(np.linalg.det(img.affine[:3, :3])) / 1000
 
     origin_mm = nib.affines.apply_affine(img.affine, np.argwhere(data > 0).mean(axis=0))
@@ -60,15 +71,22 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     scene, manifest = trimesh.Scene(), []
     for i, (label, voxels) in enumerate(keep):
-        name = names.get(label, f"label_{label}")
+        info = label_info.get(label, {})
+        name = info.get("name", f"label_{label}")
+        rgba = info.get("color") or colour(i, len(keep))
         mesh = structure_mesh(data == label, img.affine, origin_mm)
-        mesh.visual.face_colors = colour(i, len(keep))
+        mesh.visual.face_colors = rgba
         mesh.export(args.out / f"{name}.glb")
         scene.add_geometry(mesh, node_name=name, geom_name=name)
         centre_x = float(mesh.centroid[0])
-        manifest.append({"label": label, "name": name, "voxels": voxels,
+        manifest.append({"label": label, "name": name,
+                         "group": group(label, name), "hemisphere": hemisphere(name), "color": rgba,
+                         "voxels": voxels,
                          "volume_ml": round(voxels * ml_per_voxel, 1),
                          "triangles": len(mesh.faces), "centroid_m": np.round(mesh.centroid, 4).tolist()})
+        # AXIS 1: X. MEDIAL-LATERAL
+        # AXIS 2: Y. SUPERIOR-INFERIOR
+        # AXIS 3: Z. ANTERIOR-POSTERIOR
         side = "right" if centre_x > 0 else "left"
         print(f"{name:32s} {voxels * ml_per_voxel:8.1f} ml  {len(mesh.faces):6d} tris   sits on patient {side}")
 

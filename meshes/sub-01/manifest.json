@@ -1,7 +1,15 @@
 [
   {
     "label": 19,
-    "name": "label_19",
+    "name": "vertebrae",
+    "group": null,
+    "hemisphere": null,
+    "color": [
+      229,
+      103,
+      103,
+      255
+    ],
     "voxels": 4598,
     "volume_ml": 4.6,
     "triangles": 4736,
@@ -13,7 +21,15 @@
   },
   {
     "label": 20,
-    "name": "label_20",
+    "name": "intervertebral_discs",
+    "group": null,
+    "hemisphere": null,
+    "color": [
+      166,
+      229,
+      103,
+      255
+    ],
     "voxels": 687,
     "volume_ml": 0.7,
     "triangles": 1292,
@@ -25,7 +41,15 @@
   },
   {
     "label": 21,
-    "name": "label_21",
+    "name": "spinal_cord",
+    "group": null,
+    "hemisphere": null,
+    "color": [
+      103,
+      229,
+      229,
+      255
+    ],
     "voxels": 4956,
     "volume_ml": 5.0,
     "triangles": 5036,
@@ -37,7 +61,15 @@
   },
   {
     "label": 50,
-    "name": "label_50",
+    "name": "brain",
+    "group": null,
+    "hemisphere": null,
+    "color": [
+      166,
+      103,
+      229,
+      255
+    ],
     "voxels": 1569300,
     "volume_ml": 1569.3,
     "triangles": 20000,
