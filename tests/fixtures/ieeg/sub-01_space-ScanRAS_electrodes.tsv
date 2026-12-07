@@ -1,0 +1,17 @@
+name	size	z	x	y	type	hemisphere	material
+LA1	5.0	30.0	10.0	20.0	depth	L	Pt-Ir
+LA2	5.0	30.0	6.5	20.0	depth	L	Pt-Ir
+LA3	5.0	30.0	3.0	20.0	depth	L	Pt-Ir
+LA4	5.0	30.0	-0.5	20.0	depth	L	Pt-Ir
+LA5	5.0	30.0	-4.0	20.0	depth	L	Pt-Ir
+LA6	5.0	30.0	-7.5	20.0	depth	L	Pt-Ir
+LA7	5.0	30.0	-11.0	20.0	depth	L	Pt-Ir
+LA8	5.0	30.0	-14.5	20.0	depth	L	Pt-Ir
+RHH1	5.0	12.0	40.0	5.0	depth	R	n/a
+RHH2	5.0	14.0	42.0	6.0	depth	R	n/a
+RHH3	5.0	16.0	44.0	7.0	depth	R	n/a
+RHH4	5.0	18.0	46.0	8.0	depth	R	n/a
+RHH5	5.0	20.0	48.0	9.0	depth	R	n/a
+RHH6	5.0	22.0	50.0	10.0	depth	R	n/a
+RHH7	5.0	24.0	52.0	11.0	depth	R	n/a
+RHH8	5.0	26.0	54.0	12.0	depth	R	n/a
