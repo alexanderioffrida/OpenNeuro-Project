@@ -1,6 +1,6 @@
 # 006: Trajectory evaluator in C# (matches the Python reference)
 
-Status: open
+Status: done (PR #8)
 Needs first: 001 (creates `unity-tests/`), 005 (fixtures + `expected.json`)
 
 ## Goal

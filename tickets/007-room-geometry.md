@@ -1,6 +1,6 @@
 # 007: Room geometry for our own video_to_scan.py
 
-Status: open
+Status: done (PR #9)
 Needs first: none
 
 ## Goal

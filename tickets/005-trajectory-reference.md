@@ -1,6 +1,6 @@
 # 005: Trajectory evaluator, Python reference
 
-Status: open
+Status: done (PR #7)
 Needs first: 004
 
 ## Goal
