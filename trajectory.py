@@ -67,6 +67,12 @@ def affine_inverse(matrix):
     if det == 0.0:
         raise ValueError("voxel_to_gltf is singular")
     inv = [[cof[r][c] / det for c in range(3)] for r in range(3)]
+    # one Newton step, inv += inv @ (I - A @ inv), to undo the rounding of cof / det: a 1 mm axis-aligned
+    # grid then gets exactly 1000 per metre rather than 999.9999999999999
+    resid = [[(1.0 if r == c else 0.0) - (a[r][0] * inv[0][c] + a[r][1] * inv[1][c] + a[r][2] * inv[2][c])
+              for c in range(3)] for r in range(3)]
+    inv = [[inv[r][c] + (inv[r][0] * resid[0][c] + inv[r][1] * resid[1][c] + inv[r][2] * resid[2][c])
+            for c in range(3)] for r in range(3)]
     for r in range(3):
         inv[r].append(-(inv[r][0] * a[0][3] + inv[r][1] * a[1][3] + inv[r][2] * a[2][3]))
     return np.array(inv + [[0.0, 0.0, 0.0, 1.0]])
