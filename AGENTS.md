@@ -15,7 +15,7 @@ The OpenNeuro Project is an experimental space for me to develop skills in build
     `python mesh_masks.py masks/<scan>_brain.nii.gz meshes/<sub>_brain --exclude-group cortex`
     then `python mesh_surfaces.py masks/<scan>_fastsurfer meshes/<sub>_brain` (`--surface white` for the white-matter surface, `--hemi-faces N` to decimate)
 - View: `python3 -m http.server 8000 --bind 127.0.0.1`, then open `http://127.0.0.1:8000/viewer.html?dir=meshes/<folder>`
-- Tests: `python -m pytest -q tests`
+- Tests: `python -m pytest -q tests`, and once `unity-tests/` exists, `dotnet test unity-tests`
 
 ## Conventions
 - Every mask in `masks/` has a `<mask>_labels.json` sidecar (`{"source", "labels": {id: {name, color?}}}`) written by `seg_modal.py`. `mesh_masks.py` reads names and colours from it; `labels.py` holds that logic.
@@ -32,6 +32,17 @@ The OpenNeuro Project is an experimental space for me to develop skills in build
 - FastSurfer's `surf/?h.pial` are symlinks to `?h.pial.T1`. Copying or tarring them without following links gives broken files.
 - Mesh in millimetres and convert to metres last. Quadric decimation (`fast_simplification`) is much rougher on metre-scale coordinates.
 - Modal creates every function in the app on each run, so a GPU function the account can't use blocks the CPU steps too.
+
+## Tickets (Devin and other agents)
+Work handed to another agent is a ticket in `tickets/NNN-name.md` (template: `tickets/000-template.md`; the overall plan is `PLAN.md`).
+- **Scope:** create or modify only the files under the ticket's **Owns** list. Read anything under **Reads**, but don't change it. If the work needs another file changed, stop and say why in the PR instead of changing it.
+- **Contract:** the ticket's **Output** section (JSON shape, file layout, function or C# signature) is the interface other tickets build on. Match it exactly. If it's wrong or ambiguous, say so in the PR and don't quietly change it.
+- **Tests must run on a plain Linux box** with `pip install -r requirements.txt` and the .NET 8 SDK: no GPU, no Unity editor, no network, no Modal token or secrets. Use small fixtures under `tests/fixtures/` (or `unity-tests/fixtures/`), made by hand or by a committed script. Never use `data/`, `masks/` or real scans.
+- **One ticket per branch and PR**, named `ticket/NNN-short-name`. The PR description restates the ticket's **Done when** and pastes the test output. Leave the ticket's `Status:` line for the reviewer to update.
+- **Pure C# lives in `unity/Assets/Scripts/Core/`.** No `UnityEngine` references there, so `unity-tests/` (a plain `dotnet test` NUnit project that compiles those files) can test it. C# must compile under Unity 6: C# 9 at most (`LangVersion 9.0`), no implicit usings, no file-scoped namespaces, no `System.Text.Json` (use Newtonsoft.Json).
+- **Frames:** Python tickets work in the scene frame used by `manifest.json`: glTF axes, metres, after subtracting `origin.json` (`ras_to_gltf_axes` and `read_origin` in `mesh_masks.py`). Reuse those helpers rather than reimplementing them. Unity's frame differs only by negated X (glTFast's import), and that conversion happens in Unity glue code, not in `Core/`.
+- **Electrode planning margin:** flag a trajectory that comes within **3 mm** of any `ventricle`-group label (1–2 mm natural brain shift plus voxel error). Keep it a parameter (`margin_mm=3.0`), not a hard-coded constant inside the maths.
+- Don't copy code from other repositories (for example `changxlu/nychackathon`, which has no licence). Write from the ticket's spec.
 
 ## Don't
 - Never commit `license.txt` (the FreeSurfer licence) or put it in code. It lives in the `freesurfer-license` Modal secret.
