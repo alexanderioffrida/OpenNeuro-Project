@@ -1,6 +1,6 @@
 # 003: BIDS iEEG electrode TSV parser
 
-Status: open
+Status: done (PR #6)
 Needs first: none
 
 ## Goal
