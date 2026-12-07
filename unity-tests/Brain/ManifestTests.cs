@@ -73,6 +73,18 @@ namespace OpenNeuro.UnityTests.Brain
             StringAssert.Contains("name", e.Message);
         }
 
+        [TestCase("\"label\": 17.5, \"color\": [1, 2, 3, 255], \"triangles\": 1")]
+        [TestCase("\"label\": 17, \"color\": [-0.4, 2, 3, 255], \"triangles\": 1")]
+        [TestCase("\"label\": 17, \"color\": [1, 2, 3, 256], \"triangles\": 1")]
+        [TestCase("\"label\": 17, \"color\": [1, 2, 3, 255], \"triangles\": 1.5")]
+        [TestCase("\"label\": \"17\", \"color\": [1, 2, 3, 255], \"triangles\": 1")]
+        public void NonIntegerOrOutOfRangeNumbersThrow(string fields)
+        {
+            var json = "[{\"name\": \"x\", " + fields + ", \"centroid_m\": [0, 0, 0]}]";
+            var e = Assert.Throws<FormatException>(() => Manifest.Parse(json));
+            StringAssert.Contains("entry 0", e.Message);
+        }
+
         [TestCase("{}")]
         [TestCase("not json")]
         [TestCase("[{\"name\": \"x\", \"label\": 1, \"color\": [1, 2, 3], \"triangles\": 1, \"centroid_m\": [0, 0, 0]}]")]

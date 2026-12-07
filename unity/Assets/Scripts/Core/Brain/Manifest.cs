@@ -62,14 +62,14 @@ namespace OpenNeuro.Core.Brain
             return new StructureInfo
             {
                 Name = RequiredName(o),
-                Label = Required(o, "label").Value<int>(),
+                Label = Integer(Required(o, "label"), "label"),
                 Group = OptionalString(o, "group"),
                 Hemisphere = hemisphere,
                 Color = Color(Required(o, "color")),
                 VolumeMl = OptionalDouble(o, "volume_ml"),
                 AreaCm2 = OptionalDouble(o, "area_cm2"),
                 CentroidM = Centroid(Required(o, "centroid_m")),
-                Triangles = Required(o, "triangles").Value<int>(),
+                Triangles = Integer(Required(o, "triangles"), "triangles"),
                 MorphTargets = MorphTargets(o),
             };
         }
@@ -79,6 +79,12 @@ namespace OpenNeuro.Core.Brain
             var value = o[key];
             if (value == null || value.Type == JTokenType.Null) throw new FormatException("missing '" + key + "'");
             return value;
+        }
+
+        static int Integer(JToken value, string key)
+        {
+            if (value.Type != JTokenType.Integer) throw new FormatException("'" + key + "' must be an integer");
+            return value.Value<int>();
         }
 
         static string RequiredName(JObject o)
@@ -110,7 +116,7 @@ namespace OpenNeuro.Core.Brain
             var rgba = new byte[4];
             for (int c = 0; c < 4; c++)
             {
-                int v = a[c].Value<int>();
+                int v = Integer(a[c], "color");
                 if (v < 0 || v > 255) throw new FormatException("'color' values must be 0-255");
                 rgba[c] = (byte)v;
             }
