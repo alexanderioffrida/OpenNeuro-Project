@@ -98,12 +98,20 @@ namespace OpenNeuro.Core.Planning
             cof[2, 2] = m[0, 0] * m[1, 1] - m[0, 1] * m[1, 0];
             double det = m[0, 0] * cof[0, 0] + m[0, 1] * cof[1, 0] + m[0, 2] * cof[2, 0];
             if (det == 0.0) throw new ArgumentException("voxel_to_gltf is singular");
+            var x = new double[3, 3];
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 3; c++) x[r, c] = cof[r, c] / det;
+            // one Newton step, x += x (I - A x), to undo the rounding of cof / det (as in trajectory.py)
+            var resid = new double[3, 3];
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 3; c++)
+                    resid[r, c] = (r == c ? 1.0 : 0.0) - (m[r, 0] * x[0, c] + m[r, 1] * x[1, c] + m[r, 2] * x[2, c]);
             var inv = new double[4, 4];
             for (int r = 0; r < 3; r++)
-            {
-                for (int c = 0; c < 3; c++) inv[r, c] = cof[r, c] / det;
+                for (int c = 0; c < 3; c++)
+                    inv[r, c] = x[r, c] + (x[r, 0] * resid[0, c] + x[r, 1] * resid[1, c] + x[r, 2] * resid[2, c]);
+            for (int r = 0; r < 3; r++)
                 inv[r, 3] = -(inv[r, 0] * m[0, 3] + inv[r, 1] * m[1, 3] + inv[r, 2] * m[2, 3]);
-            }
             inv[3, 3] = 1.0;
             return inv;
         }

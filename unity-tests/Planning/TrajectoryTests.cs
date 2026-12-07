@@ -134,13 +134,22 @@ namespace OpenNeuro.UnityTests.Planning
             // repr() of trajectory.load_volume(fixture).gltf_to_voxel[:3]
             var python = new double[,]
             {
-                { -999.9999999999999, 0.0, 0.0, 42.49999999999999 },
-                { 0.0, 173.64817766693034, 984.807753012208, -0.06188979038699127 },
-                { 0.0, 984.807753012208, -173.64817766693034, 28.442857972676475 },
+                { -1000.0, 0.0, 0.0, 42.49999999999999 },
+                { 0.0, 173.64817766693034, 984.8077530122081, -0.06188979038699216 },
+                { 0.0, 984.8077530122081, -173.64817766693034, 28.442857972676478 },
             };
             for (int r = 0; r < 3; r++)
                 for (int c = 0; c < 4; c++)
                     Assert.That(volume.GltfToVoxel[r, c], Is.EqualTo(python[r, c]), "(" + r + ", " + c + ")");
+        }
+
+        [Test]
+        public void InvertIsExactForAnAxisAlignedGrid()
+        {
+            var inv = VolumeData.Invert(new double[,] { { -0.001, 0, 0, 0.0425 }, { 0, 0.001, 0, -0.012 }, { 0, 0, 0.001, 0.0335 }, { 0, 0, 0, 1 } });
+            Assert.That(inv[0, 0], Is.EqualTo(-1000.0));
+            Assert.That(inv[1, 1], Is.EqualTo(1000.0));
+            Assert.That(inv[2, 2], Is.EqualTo(1000.0));
         }
 
         [Test]
