@@ -15,4 +15,4 @@ venv/
 # macOS
 .DS_Store
 
-meshes/*_brain/
+license.txt
