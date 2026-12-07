@@ -1,0 +1,1942 @@
+[
+  {
+    "label": 2,
+    "name": "Left-Cerebral-White-Matter",
+    "group": "white_matter",
+    "hemisphere": "left",
+    "color": [
+      245,
+      245,
+      245,
+      255
+    ],
+    "voxels": 240362,
+    "volume_ml": 240.4,
+    "triangles": 20000,
+    "centroid_m": [
+      0.0275,
+      0.0081,
+      0.0017
+    ]
+  },
+  {
+    "label": 4,
+    "name": "Left-Lateral-Ventricle",
+    "group": "ventricle",
+    "hemisphere": "left",
+    "color": [
+      120,
+      18,
+      134,
+      255
+    ],
+    "voxels": 3392,
+    "volume_ml": 3.4,
+    "triangles": 7556,
+    "centroid_m": [
+      0.0132,
+      0.0061,
+      0.0065
+    ]
+  },
+  {
+    "label": 5,
+    "name": "Left-Inf-Lat-Vent",
+    "group": "ventricle",
+    "hemisphere": "left",
+    "color": [
+      196,
+      58,
+      250,
+      255
+    ],
+    "voxels": 200,
+    "volume_ml": 0.2,
+    "triangles": 886,
+    "centroid_m": [
+      0.0298,
+      -0.0163,
+      0.0067
+    ]
+  },
+  {
+    "label": 7,
+    "name": "Left-Cerebellum-White-Matter",
+    "group": "cerebellum",
+    "hemisphere": "left",
+    "color": [
+      220,
+      248,
+      164,
+      255
+    ],
+    "voxels": 15628,
+    "volume_ml": 15.6,
+    "triangles": 17618,
+    "centroid_m": [
+      0.0182,
+      -0.0405,
+      -0.0232
+    ]
+  },
+  {
+    "label": 8,
+    "name": "Left-Cerebellum-Cortex",
+    "group": "cerebellum",
+    "hemisphere": "left",
+    "color": [
+      230,
+      148,
+      34,
+      255
+    ],
+    "voxels": 63931,
+    "volume_ml": 63.9,
+    "triangles": 20000,
+    "centroid_m": [
+      0.0217,
+      -0.0428,
+      -0.0264
+    ]
+  },
+  {
+    "label": 10,
+    "name": "Left-Thalamus",
+    "group": "subcortical",
+    "hemisphere": "left",
+    "color": [
+      0,
+      118,
+      14,
+      255
+    ],
+    "voxels": 8279,
+    "volume_ml": 8.3,
+    "triangles": 6828,
+    "centroid_m": [
+      0.0119,
+      -0.0007,
+      0.0062
+    ]
+  },
+  {
+    "label": 11,
+    "name": "Left-Caudate",
+    "group": "subcortical",
+    "hemisphere": "left",
+    "color": [
+      122,
+      186,
+      220,
+      255
+    ],
+    "voxels": 3336,
+    "volume_ml": 3.3,
+    "triangles": 4720,
+    "centroid_m": [
+      0.0113,
+      0.0101,
+      0.0297
+    ]
+  },
+  {
+    "label": 12,
+    "name": "Left-Putamen",
+    "group": "subcortical",
+    "hemisphere": "left",
+    "color": [
+      236,
+      13,
+      176,
+      255
+    ],
+    "voxels": 5370,
+    "volume_ml": 5.4,
+    "triangles": 6188,
+    "centroid_m": [
+      0.0238,
+      -0.0003,
+      0.0242
+    ]
+  },
+  {
+    "label": 13,
+    "name": "Left-Pallidum",
+    "group": "subcortical",
+    "hemisphere": "left",
+    "color": [
+      12,
+      48,
+      255,
+      255
+    ],
+    "voxels": 2243,
+    "volume_ml": 2.2,
+    "triangles": 3010,
+    "centroid_m": [
+      0.0187,
+      -0.0029,
+      0.0204
+    ]
+  },
+  {
+    "label": 14,
+    "name": "3rd-Ventricle",
+    "group": "ventricle",
+    "hemisphere": null,
+    "color": [
+      204,
+      182,
+      142,
+      255
+    ],
+    "voxels": 748,
+    "volume_ml": 0.7,
+    "triangles": 1880,
+    "centroid_m": [
+      0.0003,
+      -0.007,
+      0.0152
+    ]
+  },
+  {
+    "label": 15,
+    "name": "4th-Ventricle",
+    "group": "ventricle",
+    "hemisphere": null,
+    "color": [
+      42,
+      204,
+      164,
+      255
+    ],
+    "voxels": 1753,
+    "volume_ml": 1.8,
+    "triangles": 3186,
+    "centroid_m": [
+      0.0008,
+      -0.0398,
+      -0.0119
+    ]
+  },
+  {
+    "label": 16,
+    "name": "Brain-Stem",
+    "group": "brainstem",
+    "hemisphere": null,
+    "color": [
+      119,
+      159,
+      176,
+      255
+    ],
+    "voxels": 23796,
+    "volume_ml": 23.8,
+    "triangles": 15740,
+    "centroid_m": [
+      0.0004,
+      -0.037,
+      0.0006
+    ]
+  },
+  {
+    "label": 17,
+    "name": "Left-Hippocampus",
+    "group": "subcortical",
+    "hemisphere": "left",
+    "color": [
+      220,
+      216,
+      20,
+      255
+    ],
+    "voxels": 4494,
+    "volume_ml": 4.5,
+    "triangles": 6112,
+    "centroid_m": [
+      0.0239,
+      -0.0178,
+      0.0065
+    ]
+  },
+  {
+    "label": 18,
+    "name": "Left-Amygdala",
+    "group": "subcortical",
+    "hemisphere": "left",
+    "color": [
+      103,
+      255,
+      255,
+      255
+    ],
+    "voxels": 1879,
+    "volume_ml": 1.9,
+    "triangles": 2548,
+    "centroid_m": [
+      0.0213,
+      -0.0188,
+      0.0253
+    ]
+  },
+  {
+    "label": 24,
+    "name": "CSF",
+    "group": "csf",
+    "hemisphere": null,
+    "color": [
+      60,
+      60,
+      60,
+      255
+    ],
+    "voxels": 857,
+    "volume_ml": 0.9,
+    "triangles": 2130,
+    "centroid_m": [
+      0.0002,
+      0.0012,
+      0.0053
+    ]
+  },
+  {
+    "label": 26,
+    "name": "Left-Accumbens-area",
+    "group": "subcortical",
+    "hemisphere": "left",
+    "color": [
+      255,
+      165,
+      0,
+      255
+    ],
+    "voxels": 585,
+    "volume_ml": 0.6,
+    "triangles": 1248,
+    "centroid_m": [
+      0.0068,
+      -0.004,
+      0.0364
+    ]
+  },
+  {
+    "label": 28,
+    "name": "Left-VentralDC",
+    "group": "subcortical",
+    "hemisphere": "left",
+    "color": [
+      145,
+      42,
+      42,
+      255
+    ],
+    "voxels": 4897,
+    "volume_ml": 4.9,
+    "triangles": 5580,
+    "centroid_m": [
+      0.0108,
+      -0.0134,
+      0.0132
+    ]
+  },
+  {
+    "label": 31,
+    "name": "Left-choroid-plexus",
+    "group": "ventricle",
+    "hemisphere": "left",
+    "color": [
+      0,
+      200,
+      200,
+      255
+    ],
+    "voxels": 386,
+    "volume_ml": 0.4,
+    "triangles": 1350,
+    "centroid_m": [
+      0.0227,
+      -0.0025,
+      -0.0077
+    ]
+  },
+  {
+    "label": 41,
+    "name": "Right-Cerebral-White-Matter",
+    "group": "white_matter",
+    "hemisphere": "right",
+    "color": [
+      245,
+      245,
+      245,
+      255
+    ],
+    "voxels": 239203,
+    "volume_ml": 239.2,
+    "triangles": 20000,
+    "centroid_m": [
+      -0.0277,
+      0.0073,
+      0.0007
+    ]
+  },
+  {
+    "label": 43,
+    "name": "Right-Lateral-Ventricle",
+    "group": "ventricle",
+    "hemisphere": "right",
+    "color": [
+      120,
+      18,
+      134,
+      255
+    ],
+    "voxels": 3984,
+    "volume_ml": 4.0,
+    "triangles": 8138,
+    "centroid_m": [
+      -0.0138,
+      0.0052,
+      0.0057
+    ]
+  },
+  {
+    "label": 44,
+    "name": "Right-Inf-Lat-Vent",
+    "group": "ventricle",
+    "hemisphere": "right",
+    "color": [
+      196,
+      58,
+      250,
+      255
+    ],
+    "voxels": 401,
+    "volume_ml": 0.4,
+    "triangles": 1292,
+    "centroid_m": [
+      -0.0263,
+      -0.0205,
+      0.0194
+    ]
+  },
+  {
+    "label": 46,
+    "name": "Right-Cerebellum-White-Matter",
+    "group": "cerebellum",
+    "hemisphere": "right",
+    "color": [
+      220,
+      248,
+      164,
+      255
+    ],
+    "voxels": 14971,
+    "volume_ml": 15.0,
+    "triangles": 16328,
+    "centroid_m": [
+      -0.0174,
+      -0.0406,
+      -0.0243
+    ]
+  },
+  {
+    "label": 47,
+    "name": "Right-Cerebellum-Cortex",
+    "group": "cerebellum",
+    "hemisphere": "right",
+    "color": [
+      230,
+      148,
+      34,
+      255
+    ],
+    "voxels": 64272,
+    "volume_ml": 64.3,
+    "triangles": 20000,
+    "centroid_m": [
+      -0.0216,
+      -0.0429,
+      -0.0276
+    ]
+  },
+  {
+    "label": 49,
+    "name": "Right-Thalamus",
+    "group": "subcortical",
+    "hemisphere": "right",
+    "color": [
+      0,
+      118,
+      14,
+      255
+    ],
+    "voxels": 8380,
+    "volume_ml": 8.4,
+    "triangles": 6690,
+    "centroid_m": [
+      -0.0114,
+      -0.0008,
+      0.0065
+    ]
+  },
+  {
+    "label": 50,
+    "name": "Right-Caudate",
+    "group": "subcortical",
+    "hemisphere": "right",
+    "color": [
+      122,
+      186,
+      220,
+      255
+    ],
+    "voxels": 3447,
+    "volume_ml": 3.4,
+    "triangles": 4902,
+    "centroid_m": [
+      -0.0118,
+      0.0101,
+      0.0292
+    ]
+  },
+  {
+    "label": 51,
+    "name": "Right-Putamen",
+    "group": "subcortical",
+    "hemisphere": "right",
+    "color": [
+      236,
+      13,
+      176,
+      255
+    ],
+    "voxels": 5405,
+    "volume_ml": 5.4,
+    "triangles": 6144,
+    "centroid_m": [
+      -0.024,
+      -0.001,
+      0.0244
+    ]
+  },
+  {
+    "label": 52,
+    "name": "Right-Pallidum",
+    "group": "subcortical",
+    "hemisphere": "right",
+    "color": [
+      13,
+      48,
+      255,
+      255
+    ],
+    "voxels": 2017,
+    "volume_ml": 2.0,
+    "triangles": 2828,
+    "centroid_m": [
+      -0.0186,
+      -0.0029,
+      0.0208
+    ]
+  },
+  {
+    "label": 53,
+    "name": "Right-Hippocampus",
+    "group": "subcortical",
+    "hemisphere": "right",
+    "color": [
+      220,
+      216,
+      20,
+      255
+    ],
+    "voxels": 4759,
+    "volume_ml": 4.8,
+    "triangles": 6344,
+    "centroid_m": [
+      -0.0236,
+      -0.0175,
+      0.0053
+    ]
+  },
+  {
+    "label": 54,
+    "name": "Right-Amygdala",
+    "group": "subcortical",
+    "hemisphere": "right",
+    "color": [
+      103,
+      255,
+      255,
+      255
+    ],
+    "voxels": 1872,
+    "volume_ml": 1.9,
+    "triangles": 2520,
+    "centroid_m": [
+      -0.0207,
+      -0.0189,
+      0.0252
+    ]
+  },
+  {
+    "label": 58,
+    "name": "Right-Accumbens-area",
+    "group": "subcortical",
+    "hemisphere": "right",
+    "color": [
+      255,
+      165,
+      0,
+      255
+    ],
+    "voxels": 683,
+    "volume_ml": 0.7,
+    "triangles": 1372,
+    "centroid_m": [
+      -0.0067,
+      -0.0034,
+      0.0369
+    ]
+  },
+  {
+    "label": 60,
+    "name": "Right-VentralDC",
+    "group": "subcortical",
+    "hemisphere": "right",
+    "color": [
+      165,
+      42,
+      42,
+      255
+    ],
+    "voxels": 4818,
+    "volume_ml": 4.8,
+    "triangles": 5620,
+    "centroid_m": [
+      -0.0102,
+      -0.0133,
+      0.0129
+    ]
+  },
+  {
+    "label": 63,
+    "name": "Right-choroid-plexus",
+    "group": "ventricle",
+    "hemisphere": "right",
+    "color": [
+      0,
+      200,
+      221,
+      255
+    ],
+    "voxels": 614,
+    "volume_ml": 0.6,
+    "triangles": 2004,
+    "centroid_m": [
+      -0.024,
+      -0.0039,
+      -0.0086
+    ]
+  },
+  {
+    "label": 77,
+    "name": "WM-hypointensities",
+    "group": "white_matter",
+    "hemisphere": null,
+    "color": [
+      200,
+      70,
+      255,
+      255
+    ],
+    "voxels": 746,
+    "volume_ml": 0.7,
+    "triangles": 2826,
+    "centroid_m": [
+      0.0069,
+      0.0124,
+      0.0257
+    ]
+  },
+  {
+    "label": 1000,
+    "name": "ctx-lh-medialwall",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      150,
+      150,
+      150,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 54.9,
+    "triangles": 17367,
+    "centroid_m": [
+      0.0132,
+      -0.0086,
+      0.0122
+    ]
+  },
+  {
+    "label": 1002,
+    "name": "ctx-lh-caudalanteriorcingulate",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      125,
+      100,
+      160,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 11.8,
+    "triangles": 3156,
+    "centroid_m": [
+      0.0029,
+      0.0314,
+      0.0316
+    ]
+  },
+  {
+    "label": 1003,
+    "name": "ctx-lh-caudalmiddlefrontal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      100,
+      25,
+      0,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 20.0,
+    "triangles": 5035,
+    "centroid_m": [
+      0.0348,
+      0.042,
+      0.0232
+    ]
+  },
+  {
+    "label": 1005,
+    "name": "ctx-lh-cuneus",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      220,
+      20,
+      100,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 30.8,
+    "triangles": 8224,
+    "centroid_m": [
+      0.008,
+      0.0041,
+      -0.0559
+    ]
+  },
+  {
+    "label": 1006,
+    "name": "ctx-lh-entorhinal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      220,
+      20,
+      10,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 8.0,
+    "triangles": 1099,
+    "centroid_m": [
+      0.02,
+      -0.0318,
+      0.0254
+    ]
+  },
+  {
+    "label": 1007,
+    "name": "ctx-lh-fusiform",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      180,
+      220,
+      140,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 36.6,
+    "triangles": 9224,
+    "centroid_m": [
+      0.0362,
+      -0.0273,
+      -0.019
+    ]
+  },
+  {
+    "label": 1008,
+    "name": "ctx-lh-inferiorparietal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      220,
+      60,
+      220,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 49.4,
+    "triangles": 12222,
+    "centroid_m": [
+      0.0425,
+      0.0112,
+      -0.0459
+    ]
+  },
+  {
+    "label": 1009,
+    "name": "ctx-lh-inferiortemporal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      180,
+      40,
+      120,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 49.4,
+    "triangles": 10015,
+    "centroid_m": [
+      0.0451,
+      -0.0318,
+      0.0086
+    ]
+  },
+  {
+    "label": 1010,
+    "name": "ctx-lh-isthmuscingulate",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      140,
+      20,
+      140,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 14.3,
+    "triangles": 3533,
+    "centroid_m": [
+      0.0064,
+      0.0001,
+      -0.021
+    ]
+  },
+  {
+    "label": 1011,
+    "name": "ctx-lh-lateraloccipital",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      20,
+      30,
+      140,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 66.2,
+    "triangles": 16227,
+    "centroid_m": [
+      0.0295,
+      -0.0166,
+      -0.0614
+    ]
+  },
+  {
+    "label": 1012,
+    "name": "ctx-lh-lateralorbitofrontal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      35,
+      75,
+      50,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 36.7,
+    "triangles": 8392,
+    "centroid_m": [
+      0.0201,
+      -0.0038,
+      0.064
+    ]
+  },
+  {
+    "label": 1013,
+    "name": "ctx-lh-lingual",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      225,
+      140,
+      140,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 43.7,
+    "triangles": 10696,
+    "centroid_m": [
+      0.0125,
+      -0.0212,
+      -0.0435
+    ]
+  },
+  {
+    "label": 1014,
+    "name": "ctx-lh-medialorbitofrontal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      200,
+      35,
+      75,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 22.9,
+    "triangles": 5364,
+    "centroid_m": [
+      0.0043,
+      -0.0041,
+      0.0638
+    ]
+  },
+  {
+    "label": 1015,
+    "name": "ctx-lh-middletemporal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      160,
+      100,
+      50,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 49.1,
+    "triangles": 10490,
+    "centroid_m": [
+      0.0552,
+      -0.0183,
+      0.0036
+    ]
+  },
+  {
+    "label": 1016,
+    "name": "ctx-lh-parahippocampal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      20,
+      220,
+      60,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 10.4,
+    "triangles": 2367,
+    "centroid_m": [
+      0.0237,
+      -0.0259,
+      0.0008
+    ]
+  },
+  {
+    "label": 1017,
+    "name": "ctx-lh-paracentral",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      60,
+      220,
+      60,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 20.5,
+    "triangles": 5560,
+    "centroid_m": [
+      0.0055,
+      0.0402,
+      -0.0149
+    ]
+  },
+  {
+    "label": 1018,
+    "name": "ctx-lh-parsopercularis",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      220,
+      180,
+      140,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 19.0,
+    "triangles": 4479,
+    "centroid_m": [
+      0.0465,
+      0.0145,
+      0.0342
+    ]
+  },
+  {
+    "label": 1019,
+    "name": "ctx-lh-parsorbitalis",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      20,
+      100,
+      50,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 11.1,
+    "triangles": 2514,
+    "centroid_m": [
+      0.0395,
+      0.0004,
+      0.0556
+    ]
+  },
+  {
+    "label": 1020,
+    "name": "ctx-lh-parstriangularis",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      220,
+      60,
+      20,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 28.5,
+    "triangles": 6107,
+    "centroid_m": [
+      0.0435,
+      0.0166,
+      0.0531
+    ]
+  },
+  {
+    "label": 1021,
+    "name": "ctx-lh-pericalcarine",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      120,
+      100,
+      60,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 13.8,
+    "triangles": 5068,
+    "centroid_m": [
+      0.011,
+      -0.011,
+      -0.0545
+    ]
+  },
+  {
+    "label": 1022,
+    "name": "ctx-lh-postcentral",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      220,
+      20,
+      20,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 53.0,
+    "triangles": 13774,
+    "centroid_m": [
+      0.04,
+      0.0329,
+      -0.0078
+    ]
+  },
+  {
+    "label": 1023,
+    "name": "ctx-lh-posteriorcingulate",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      220,
+      180,
+      220,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 18.2,
+    "triangles": 4440,
+    "centroid_m": [
+      0.0042,
+      0.0249,
+      -0.0048
+    ]
+  },
+  {
+    "label": 1024,
+    "name": "ctx-lh-precentral",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      60,
+      20,
+      220,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 54.3,
+    "triangles": 14775,
+    "centroid_m": [
+      0.0387,
+      0.0325,
+      0.0078
+    ]
+  },
+  {
+    "label": 1025,
+    "name": "ctx-lh-precuneus",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      160,
+      140,
+      180,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 43.0,
+    "triangles": 10699,
+    "centroid_m": [
+      0.0083,
+      0.0176,
+      -0.0397
+    ]
+  },
+  {
+    "label": 1026,
+    "name": "ctx-lh-rostralanteriorcingulate",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      80,
+      20,
+      140,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 14.5,
+    "triangles": 3578,
+    "centroid_m": [
+      0.0022,
+      0.0116,
+      0.057
+    ]
+  },
+  {
+    "label": 1027,
+    "name": "ctx-lh-rostralmiddlefrontal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      75,
+      50,
+      125,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 45.2,
+    "triangles": 10042,
+    "centroid_m": [
+      0.0328,
+      0.0291,
+      0.0584
+    ]
+  },
+  {
+    "label": 1028,
+    "name": "ctx-lh-superiorfrontal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      20,
+      220,
+      160,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 104.3,
+    "triangles": 21982,
+    "centroid_m": [
+      0.0116,
+      0.0418,
+      0.0462
+    ]
+  },
+  {
+    "label": 1029,
+    "name": "ctx-lh-superiorparietal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      20,
+      180,
+      140,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 43.1,
+    "triangles": 11363,
+    "centroid_m": [
+      0.026,
+      0.0266,
+      -0.0454
+    ]
+  },
+  {
+    "label": 1030,
+    "name": "ctx-lh-superiortemporal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      140,
+      220,
+      220,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 71.4,
+    "triangles": 16766,
+    "centroid_m": [
+      0.048,
+      -0.0096,
+      0.0182
+    ]
+  },
+  {
+    "label": 1031,
+    "name": "ctx-lh-supramarginal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      80,
+      160,
+      20,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 46.7,
+    "triangles": 11682,
+    "centroid_m": [
+      0.0522,
+      0.0185,
+      -0.0192
+    ]
+  },
+  {
+    "label": 1034,
+    "name": "ctx-lh-transversetemporal",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      150,
+      150,
+      200,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 7.1,
+    "triangles": 1852,
+    "centroid_m": [
+      0.044,
+      0.0031,
+      0.0035
+    ]
+  },
+  {
+    "label": 1035,
+    "name": "ctx-lh-insula",
+    "group": "cortex",
+    "hemisphere": "left",
+    "color": [
+      255,
+      192,
+      32,
+      255
+    ],
+    "source": "lh.pial + lh.aparc.DKTatlas.annot",
+    "area_cm2": 19.2,
+    "triangles": 5880,
+    "centroid_m": [
+      0.0352,
+      0.0008,
+      0.0286
+    ]
+  },
+  {
+    "label": 2000,
+    "name": "ctx-rh-medialwall",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      150,
+      150,
+      150,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 53.2,
+    "triangles": 16901,
+    "centroid_m": [
+      -0.013,
+      -0.0086,
+      0.0116
+    ]
+  },
+  {
+    "label": 2002,
+    "name": "ctx-rh-caudalanteriorcingulate",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      125,
+      100,
+      160,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 9.6,
+    "triangles": 2251,
+    "centroid_m": [
+      -0.003,
+      0.0304,
+      0.0337
+    ]
+  },
+  {
+    "label": 2003,
+    "name": "ctx-rh-caudalmiddlefrontal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      100,
+      25,
+      0,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 19.1,
+    "triangles": 4545,
+    "centroid_m": [
+      -0.032,
+      0.0437,
+      0.0227
+    ]
+  },
+  {
+    "label": 2005,
+    "name": "ctx-rh-cuneus",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      220,
+      20,
+      100,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 28.9,
+    "triangles": 6712,
+    "centroid_m": [
+      -0.0091,
+      0.0033,
+      -0.0582
+    ]
+  },
+  {
+    "label": 2006,
+    "name": "ctx-rh-entorhinal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      220,
+      20,
+      10,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 8.8,
+    "triangles": 1205,
+    "centroid_m": [
+      -0.0198,
+      -0.0337,
+      0.0237
+    ]
+  },
+  {
+    "label": 2007,
+    "name": "ctx-rh-fusiform",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      180,
+      220,
+      140,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 38.8,
+    "triangles": 10275,
+    "centroid_m": [
+      -0.0343,
+      -0.0285,
+      -0.017
+    ]
+  },
+  {
+    "label": 2008,
+    "name": "ctx-rh-inferiorparietal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      220,
+      60,
+      220,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 59.0,
+    "triangles": 14058,
+    "centroid_m": [
+      -0.0496,
+      0.0067,
+      -0.0397
+    ]
+  },
+  {
+    "label": 2009,
+    "name": "ctx-rh-inferiortemporal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      180,
+      40,
+      120,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 41.4,
+    "triangles": 10003,
+    "centroid_m": [
+      -0.0456,
+      -0.0324,
+      0.0039
+    ]
+  },
+  {
+    "label": 2010,
+    "name": "ctx-rh-isthmuscingulate",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      140,
+      20,
+      140,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 12.5,
+    "triangles": 2883,
+    "centroid_m": [
+      -0.0055,
+      -0.0016,
+      -0.0208
+    ]
+  },
+  {
+    "label": 2011,
+    "name": "ctx-rh-lateraloccipital",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      20,
+      30,
+      140,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 67.5,
+    "triangles": 16900,
+    "centroid_m": [
+      -0.0293,
+      -0.0199,
+      -0.06
+    ]
+  },
+  {
+    "label": 2012,
+    "name": "ctx-rh-lateralorbitofrontal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      35,
+      75,
+      50,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 39.0,
+    "triangles": 8582,
+    "centroid_m": [
+      -0.0203,
+      -0.0044,
+      0.0634
+    ]
+  },
+  {
+    "label": 2013,
+    "name": "ctx-rh-lingual",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      225,
+      140,
+      140,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 40.2,
+    "triangles": 10308,
+    "centroid_m": [
+      -0.0103,
+      -0.0178,
+      -0.0409
+    ]
+  },
+  {
+    "label": 2014,
+    "name": "ctx-rh-medialorbitofrontal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      200,
+      35,
+      75,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 23.1,
+    "triangles": 4985,
+    "centroid_m": [
+      -0.0039,
+      -0.0058,
+      0.0625
+    ]
+  },
+  {
+    "label": 2015,
+    "name": "ctx-rh-middletemporal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      160,
+      100,
+      50,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 56.8,
+    "triangles": 12139,
+    "centroid_m": [
+      -0.0544,
+      -0.0212,
+      0.0053
+    ]
+  },
+  {
+    "label": 2016,
+    "name": "ctx-rh-parahippocampal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      20,
+      220,
+      60,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 9.5,
+    "triangles": 2186,
+    "centroid_m": [
+      -0.0228,
+      -0.0259,
+      0.0007
+    ]
+  },
+  {
+    "label": 2017,
+    "name": "ctx-rh-paracentral",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      60,
+      220,
+      60,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 23.5,
+    "triangles": 6584,
+    "centroid_m": [
+      -0.0051,
+      0.0372,
+      -0.016
+    ]
+  },
+  {
+    "label": 2018,
+    "name": "ctx-rh-parsopercularis",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      220,
+      180,
+      140,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 21.3,
+    "triangles": 5018,
+    "centroid_m": [
+      -0.0459,
+      0.015,
+      0.0343
+    ]
+  },
+  {
+    "label": 2019,
+    "name": "ctx-rh-parsorbitalis",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      20,
+      100,
+      50,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 11.6,
+    "triangles": 2267,
+    "centroid_m": [
+      -0.0401,
+      0.0004,
+      0.0579
+    ]
+  },
+  {
+    "label": 2020,
+    "name": "ctx-rh-parstriangularis",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      220,
+      60,
+      20,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 22.1,
+    "triangles": 4543,
+    "centroid_m": [
+      -0.0433,
+      0.0165,
+      0.0541
+    ]
+  },
+  {
+    "label": 2021,
+    "name": "ctx-rh-pericalcarine",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      120,
+      100,
+      60,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 13.9,
+    "triangles": 4869,
+    "centroid_m": [
+      -0.0101,
+      -0.0087,
+      -0.053
+    ]
+  },
+  {
+    "label": 2022,
+    "name": "ctx-rh-postcentral",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      220,
+      20,
+      20,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 48.3,
+    "triangles": 12579,
+    "centroid_m": [
+      -0.0378,
+      0.0333,
+      -0.0098
+    ]
+  },
+  {
+    "label": 2023,
+    "name": "ctx-rh-posteriorcingulate",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      220,
+      180,
+      220,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 16.4,
+    "triangles": 4063,
+    "centroid_m": [
+      -0.0035,
+      0.024,
+      -0.0047
+    ]
+  },
+  {
+    "label": 2024,
+    "name": "ctx-rh-precentral",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      60,
+      20,
+      220,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 53.9,
+    "triangles": 14571,
+    "centroid_m": [
+      -0.0385,
+      0.0317,
+      0.0082
+    ]
+  },
+  {
+    "label": 2025,
+    "name": "ctx-rh-precuneus",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      160,
+      140,
+      180,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 43.5,
+    "triangles": 11190,
+    "centroid_m": [
+      -0.0093,
+      0.0164,
+      -0.0407
+    ]
+  },
+  {
+    "label": 2026,
+    "name": "ctx-rh-rostralanteriorcingulate",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      80,
+      20,
+      140,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 8.9,
+    "triangles": 2281,
+    "centroid_m": [
+      -0.004,
+      0.0131,
+      0.0548
+    ]
+  },
+  {
+    "label": 2027,
+    "name": "ctx-rh-rostralmiddlefrontal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      75,
+      50,
+      125,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 46.0,
+    "triangles": 9588,
+    "centroid_m": [
+      -0.0335,
+      0.0299,
+      0.0571
+    ]
+  },
+  {
+    "label": 2028,
+    "name": "ctx-rh-superiorfrontal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      20,
+      220,
+      160,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 111.0,
+    "triangles": 24722,
+    "centroid_m": [
+      -0.0119,
+      0.039,
+      0.0479
+    ]
+  },
+  {
+    "label": 2029,
+    "name": "ctx-rh-superiorparietal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      20,
+      180,
+      140,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 50.5,
+    "triangles": 13285,
+    "centroid_m": [
+      -0.0261,
+      0.0255,
+      -0.0465
+    ]
+  },
+  {
+    "label": 2030,
+    "name": "ctx-rh-superiortemporal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      140,
+      220,
+      220,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 69.8,
+    "triangles": 16235,
+    "centroid_m": [
+      -0.0472,
+      -0.0114,
+      0.0214
+    ]
+  },
+  {
+    "label": 2031,
+    "name": "ctx-rh-supramarginal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      80,
+      160,
+      20,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 39.2,
+    "triangles": 10484,
+    "centroid_m": [
+      -0.049,
+      0.0222,
+      -0.0159
+    ]
+  },
+  {
+    "label": 2034,
+    "name": "ctx-rh-transversetemporal",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      150,
+      150,
+      200,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 5.0,
+    "triangles": 1486,
+    "centroid_m": [
+      -0.041,
+      0.0026,
+      0.0056
+    ]
+  },
+  {
+    "label": 2035,
+    "name": "ctx-rh-insula",
+    "group": "cortex",
+    "hemisphere": "right",
+    "color": [
+      255,
+      192,
+      32,
+      255
+    ],
+    "source": "rh.pial + rh.aparc.DKTatlas.annot",
+    "area_cm2": 20.0,
+    "triangles": 6284,
+    "centroid_m": [
+      -0.0355,
+      0.0002,
+      0.028
+    ]
+  }
+]
