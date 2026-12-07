@@ -16,6 +16,7 @@ The OpenNeuro Project is an experimental space for me to develop skills in build
     then `python mesh_surfaces.py masks/<scan>_fastsurfer meshes/<sub>_brain` (`--surface white` for the white-matter surface, `--hemi-faces N` to decimate)
   - `--morph inflated` adds an `inflated` glTF morph target to every `ctx-*.glb` (needs `surf/?h.inflated`), e.g. `python mesh_surfaces.py masks/<scan>_fastsurfer meshes/<sub>_brain --morph inflated`
 - Volume (labels + ventricle distance for trajectory checks): `python export_volume.py masks/<scan>_brain.nii.gz meshes/<sub>_brain/volume --origin meshes/<sub>_brain/origin.json`
+- Electrodes (BIDS iEEG → scene frame + fitted sEEG shafts): `python ieeg.py <sub>_space-<X>_electrodes.tsv meshes/<sub>_brain/electrodes.json --origin meshes/<sub>_brain/origin.json`
 - View: `python3 -m http.server 8000 --bind 127.0.0.1`, then open `http://127.0.0.1:8000/viewer.html?dir=meshes/<folder>`
 - Tests: `python -m pytest -q tests`, and once `unity-tests/` exists, `dotnet test unity-tests`
 
