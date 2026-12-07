@@ -22,6 +22,7 @@ reproduce tests/fixtures/trajectories/expected.json exactly, so every step below
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -195,6 +196,8 @@ def main():
     parser.add_argument("--margin-mm", type=float, default=3.0, help="flag paths closer than this to a ventricle")
     parser.add_argument("--step-mm", type=float, default=0.5, help="sample spacing along the path")
     parser.add_argument("--json", action="store_true", help="print the result as JSON")
+    # Before Python 3.13, argparse takes "-1e-05" for an option; scene coordinates often print that way.
+    parser._negative_number_matcher = re.compile(r"^-(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")
     args = parser.parse_args()
     if args.step_mm <= 0:
         parser.error("--step-mm must be positive")

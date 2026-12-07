@@ -166,6 +166,13 @@ def test_cli_json_matches_evaluate(volume):
     assert "Left-Hippocampus" in text and "flags: none" in text
 
 
+def test_cli_accepts_negative_scientific_notation(volume):
+    out = subprocess.run([sys.executable, str(ROOT / "trajectory.py"), str(FIXTURES / "volume"),
+                          "--entry", "-1e-05", "0.001", "-2.5E-3", "--target", "-0.01", "-1e-3", "0.002", "--json"],
+                         check=True, capture_output=True, text=True, cwd=ROOT).stdout
+    assert json.loads(out) == evaluate(volume, [-1e-05, 0.001, -2.5e-3], [-0.01, -1e-3, 0.002])
+
+
 def test_make_fixtures_reproduces_committed_files(tmp_path):
     subprocess.run([sys.executable, str(FIXTURES / "make_fixtures.py"), "--out", str(tmp_path), "--update-expected"],
                    check=True, cwd=ROOT)
