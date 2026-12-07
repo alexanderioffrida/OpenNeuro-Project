@@ -131,6 +131,11 @@ def test_round_half_up():
 def test_affine_inverse(volume):
     assert np.allclose(volume.gltf_to_voxel, np.linalg.inv(volume.voxel_to_gltf), rtol=0, atol=1e-9)
     assert np.allclose(volume.gltf_to_voxel @ volume.voxel_to_gltf, np.eye(4), rtol=0, atol=1e-12)
+    grid = np.array([[-0.001, 0, 0, 0.0425], [0, 0.001, 0, -0.012], [0, 0, 0.001, 0.0335], [0, 0, 0, 1]])
+    inv = affine_inverse(grid)
+    assert inv[0, 0] == -1000.0 and inv[1, 1] == 1000.0 and inv[2, 2] == 1000.0
+    # a scene point at an exact half voxel lands on .5, so floor(v + 0.5) takes the upper voxel
+    assert (inv @ grid @ [5.5, 7.5, 9.5, 1.0])[:3].tolist() == [5.5, 7.5, 9.5]
     with pytest.raises(ValueError, match="affine"):
         affine_inverse(np.ones((4, 4)))
 
