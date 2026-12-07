@@ -173,6 +173,7 @@ namespace OpenNeuro.Core.Brain
                 else if (StopWords.Contains(w)) hadArea |= w == "area";
                 else kept.Add(w);
             }
+            if (left && right) kept.RemoveAll(w => w == "and" || w == "both");   // "left and right hippocampus"
             if (kept.Count == 0 && hadArea) kept.Add("area");
             hemisphere = left == right ? null : left ? "left" : "right";
             return string.Concat(kept);

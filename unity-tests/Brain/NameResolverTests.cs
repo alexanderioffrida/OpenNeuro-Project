@@ -36,6 +36,7 @@ namespace OpenNeuro.UnityTests.Brain
         [Test] public void NameCortexOneSide() { Check("right superior frontal", MatchKind.Name, "ctx-rh-superiorfrontal"); }
         [Test] public void NameJoinsWords() { Check("brain stem", MatchKind.Name, "Brain-Stem"); }
         [Test] public void ShortHemisphereWords() { Check("lh hippocampus", MatchKind.Name, "Left-Hippocampus"); }
+        [Test] public void BothHemispheres() { Check("left and right hippocampus", MatchKind.Name, "Left-Hippocampus", "Right-Hippocampus"); }
         [Test] public void PrefixAndPunctuation() { Check("Right accumbens, please.", MatchKind.Prefix, "Right-Accumbens-area"); }
 
         [Test]
