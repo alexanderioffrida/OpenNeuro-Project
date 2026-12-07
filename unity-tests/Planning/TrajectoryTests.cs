@@ -129,6 +129,39 @@ namespace OpenNeuro.UnityTests.Planning
         }
 
         [Test]
+        public void GltfToVoxelIsBitIdenticalToPython()
+        {
+            // repr() of trajectory.load_volume(fixture).gltf_to_voxel[:3]
+            var python = new double[,]
+            {
+                { -999.9999999999999, 0.0, 0.0, 42.49999999999999 },
+                { 0.0, 173.64817766693034, 984.807753012208, -0.06188979038699127 },
+                { 0.0, 984.807753012208, -173.64817766693034, 28.442857972676475 },
+            };
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 4; c++)
+                    Assert.That(volume.GltfToVoxel[r, c], Is.EqualTo(python[r, c]), "(" + r + ", " + c + ")");
+        }
+
+        [Test]
+        public void InvertRejectsANonAffineMatrix()
+        {
+            Assert.Throws<ArgumentException>(() => VolumeData.Invert(new double[,] { { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 }, { 1, 0, 0, 1 } }));
+        }
+
+        [Test]
+        public void MatchesPythonOnAPathWhoseSamplesSitOnVoxelBoundaries()
+        {
+            // voxel (5, 25, 24.5) -> (45, 25, 24.5): every sample lies on a nearest-voxel rounding boundary in i
+            // and k, so the result depends on the last bit of GltfToVoxel. Expected: trajectory.py's output.
+            const string python = "{\"entry_m\": [0.0375, 0.0004689943904723527, 0.025365813472465408], \"target_m\": [-0.0025000000000000022, 0.0004689943904723527, 0.025365813472465408], \"margin_mm\": 3.0, \"step_mm\": 0.5, \"length_mm\": 40.0, \"samples\": 81, \"target_label\": \"Left-Cerebral-White-Matter\", \"regions\": [{\"name\": \"Left-Cerebral-White-Matter\", \"label\": 2, \"from_mm\": 0.0, \"to_mm\": 14.5}, {\"name\": \"Left-Hippocampus\", \"label\": 17, \"from_mm\": 15.0, \"to_mm\": 24.5}, {\"name\": \"Left-Cerebral-White-Matter\", \"label\": 2, \"from_mm\": 25.0, \"to_mm\": 40.0}], \"min_ventricle_mm\": 11.5, \"min_ventricle_at_mm\": 0.0, \"flags\": []}";
+            var e = JObject.Parse(python);
+            var r = Trajectory.Evaluate(volume, e["entry_m"].ToObject<double[]>(), e["target_m"].ToObject<double[]>());
+            var actual = JToken.Parse(r.ToJson());
+            Assert.That(JToken.DeepEquals(actual, e), Is.True, actual.ToString());
+        }
+
+        [Test]
         public void InvertMatchesAKnownInverse()
         {
             var m = new double[,] { { 0, 2, 0, 1 }, { 1, 0, 0, 2 }, { 0, 0, 4, 3 }, { 0, 0, 0, 1 } };
