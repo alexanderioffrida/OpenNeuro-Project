@@ -10,11 +10,12 @@ reproduce tests/fixtures/trajectories/expected.json exactly, so every step below
   length_mm = sqrt(dx*dx + dy*dy + dz*dz) * 1000, d = target - entry
   samples   = max(2, ceil(length_mm / step_mm) + 1)
   sample s  : t = s / (samples - 1), p = entry + d * t, depth = length_mm * s / (samples - 1)
-  voxel v   = inv(voxel_to_gltf) @ [p, 1]  (double precision)
+  voxel v   = inv(voxel_to_gltf) @ [p, 1]  (double precision; the inverse by cofactors, see affine_inverse)
   label     = labels[floor(v + 0.5)], 0 if that voxel is outside the volume
   distance  = trilinear interpolation of ventricle_dist * 0.1 at v clamped to [0, n - 1] (x, then y, then z);
               samples whose nearest voxel is outside are skipped
-  rounding  = floor(x * 10^k + 0.5) / 10^k at output only (k = 1 for depths and length, 2 for min_ventricle_mm)
+  rounding  = y = x * 10^k, half away from zero on y, / 10^k at output only (k = 1 for depths and length,
+              2 for min_ventricle_mm): .NET's Math.Round(x, k, MidpointRounding.AwayFromZero)
 """
 import argparse
 import json
@@ -35,7 +36,7 @@ class Volume:
         self.labels = labels
         self.distance_mm = distance_mm
         self.voxel_to_gltf = np.array(meta["voxel_to_gltf"], dtype=np.float64)
-        self.gltf_to_voxel = np.linalg.inv(self.voxel_to_gltf)
+        self.gltf_to_voxel = affine_inverse(self.voxel_to_gltf)
         self.names = {int(k): v for k, v in meta["labels"].items()}
         self.ventricle_labels = set(meta["ventricle_labels"])
 
@@ -49,9 +50,33 @@ def load_volume(folder):
     return Volume(meta, labels, tenths.astype(np.float64) * meta["distance_scale_mm"])
 
 
+def affine_inverse(matrix):
+    """Inverse of a 4x4 affine (last row 0 0 0 1) by cofactors, in plain float arithmetic. Spelled out
+    (rather than np.linalg.inv) so the C# port computes the same bits: a sample exactly on a voxel
+    boundary then rounds the same way in both."""
+    a = [[float(matrix[r][c]) for c in range(4)] for r in range(4)]
+    if a[3] != [0.0, 0.0, 0.0, 1.0]:
+        raise ValueError("voxel_to_gltf must be affine (last row 0 0 0 1)")
+    cof = [[a[1][1] * a[2][2] - a[1][2] * a[2][1], a[0][2] * a[2][1] - a[0][1] * a[2][2], a[0][1] * a[1][2] - a[0][2] * a[1][1]],
+           [a[1][2] * a[2][0] - a[1][0] * a[2][2], a[0][0] * a[2][2] - a[0][2] * a[2][0], a[0][2] * a[1][0] - a[0][0] * a[1][2]],
+           [a[1][0] * a[2][1] - a[1][1] * a[2][0], a[0][1] * a[2][0] - a[0][0] * a[2][1], a[0][0] * a[1][1] - a[0][1] * a[1][0]]]
+    det = a[0][0] * cof[0][0] + a[0][1] * cof[1][0] + a[0][2] * cof[2][0]
+    if det == 0.0:
+        raise ValueError("voxel_to_gltf is singular")
+    inv = [[cof[r][c] / det for c in range(3)] for r in range(3)]
+    for r in range(3):
+        inv[r].append(-(inv[r][0] * a[0][3] + inv[r][1] * a[1][3] + inv[r][2] * a[2][3]))
+    return np.array(inv + [[0.0, 0.0, 0.0, 1.0]])
+
+
 def round_half_up(x, places):
+    """.NET's Math.Round(x, places, MidpointRounding.AwayFromZero): scale, round half away from zero, unscale."""
     scale = 10.0 ** places
-    return math.floor(x * scale + 0.5) / scale
+    y = x * scale
+    whole = math.floor(y) if y >= 0 else math.ceil(y)
+    if abs(y - whole) >= 0.5:
+        whole += 1 if y >= 0 else -1
+    return whole / scale
 
 
 def nearest_voxel(volume, v):
