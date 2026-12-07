@@ -1,0 +1,9 @@
+{
+  "origin_mm": [
+    3.182,
+    8.21,
+    12.442
+  ],
+  "source": "masks/sub-01_ses-mri_T1w_mask.nii.gz",
+  "note": "scanner RAS mm subtracted before the glTF axis swap"
+}

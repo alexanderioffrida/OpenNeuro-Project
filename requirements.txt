@@ -3,6 +3,7 @@ modal>=1.7
 nibabel>=5.4
 numpy>=2.0
 scikit-image>=0.26
+scipy>=1.11
 trimesh>=4.0
 fast-simplification>=0.1   # trimesh quadric decimation
 pytest>=8

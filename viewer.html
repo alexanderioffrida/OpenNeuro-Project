@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenNeuro mesh viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Serve from the repo root (python3 -m http.server) and open /viewer.html?dir=meshes/sub-01_brain -->
+<style>
+  :root { --bg: #111418; --panel: #1a1f26; --line: #2a313b; --text: #d8dde4; --dim: #8a94a1; --accent: #7cc4ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+               font: 13px/1.4 ui-sans-serif, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  canvas { display: block; }
+  #panel { position: absolute; top: 12px; left: 12px; width: 260px; max-height: calc(100% - 24px); overflow: auto;
+           background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  h1 { font-size: 14px; margin: 0 0 2px; font-weight: 600; }
+  .sub { color: var(--dim); margin-bottom: 10px; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .row label { flex: 1; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .count { color: var(--dim); font-variant-numeric: tabular-nums; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  input[type=range] { width: 90px; accent-color: var(--accent); }
+  .section { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+  .section-title { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { flex: 1; background: none; border: 0; color: var(--text); padding: 5px 0; cursor: pointer; font: inherit; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: #24303d; color: var(--accent); }
+  select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px; font: inherit; }
+  #info { position: absolute; right: 12px; top: 12px; width: 240px; background: var(--panel); border: 1px solid var(--line);
+          border-radius: 8px; padding: 12px 14px; display: none; }
+  #info h2 { font-size: 14px; margin: 0 0 6px; font-weight: 600; word-break: break-word; }
+  #info dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
+  #info dt { color: var(--dim); } #info dd { margin: 0; font-variant-numeric: tabular-nums; }
+  #tip { position: absolute; pointer-events: none; background: #000c; padding: 3px 7px; border-radius: 4px; display: none; white-space: nowrap; }
+  #status { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); color: var(--dim); }
+  .hint { color: var(--dim); font-size: 11px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>OpenNeuro mesh viewer</h1>
+  <div class="sub" id="summary">loading…</div>
+  <select id="dataset">
+    <option value="meshes/sub-01_brain">sub-01 · brain regions (FastSurfer)</option>
+    <option value="meshes/sub-01">sub-01 · TotalSegmentator</option>
+  </select>
+  <div class="section">
+    <div class="section-title">Hemisphere</div>
+    <div class="seg" id="hemi">
+      <button data-v="left">Left</button><button data-v="both" class="on">Both</button><button data-v="right">Right</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Groups · visible / opacity</div>
+    <div id="groups"></div>
+  </div>
+  <div class="section">
+    <div class="row"><label>Explode</label><input type="range" id="explode" min="0" max="1.5" step="0.01" value="0"></div>
+  </div>
+  <div class="hint">Drag to rotate · scroll to zoom · right-drag to pan · click a structure for details</div>
+</div>
+<div id="info"><h2 id="info-name"></h2><dl id="info-dl"></dl></div>
+<div id="tip"></div>
+<div id="status"></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const GROUP_ORDER = ["cortex", "white_matter", "subcortical", "ventricle", "cerebellum", "brainstem", "csf", "other"];
+const GROUP_DEFAULTS = { csf: { visible: false }, white_matter: { visible: false } };  // both just occlude the interesting parts
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111418);
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.001, 10);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x303040, 1.2));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+camera.add(key); key.position.set(0.3, 0.5, 1);  // light follows the camera, so the lit side is always the one you see
+scene.add(camera);
+
+const params = new URLSearchParams(location.search);
+const datasetSel = document.getElementById("dataset");
+let dir = params.get("dir") || datasetSel.value;
+if (!/^meshes(\/[\w-]+)+$/.test(dir)) dir = datasetSel.options[0].value;  // only folders under meshes/; no "..", no URLs
+if (![...datasetSel.options].some(o => o.value === dir)) datasetSel.add(new Option(dir, dir));  // any folder via ?dir=
+datasetSel.value = dir;
+datasetSel.onchange = () => { location.search = "?dir=" + encodeURIComponent(datasetSel.value); };
+
+let structures = [];   // {mesh, entry, group, home}
+let hemi = "both";
+const groupState = {};
+const status = document.getElementById("status");
+
+async function load(dir) {
+  status.textContent = "loading " + dir + "…";
+  const manifest = await (await fetch(`${dir}/manifest.json`)).json();
+  const gltf = await new GLTFLoader().loadAsync(`${dir}/scene.glb`, e => {
+    if (e.total) status.textContent = `loading ${dir}… ${Math.round(100 * e.loaded / e.total)}%`;
+  });
+  // GLTFLoader sanitises node names; match manifest names the same way
+  const byName = new Map(manifest.map(m => [THREE.PropertyBinding.sanitizeNodeName(m.name), m]));
+  gltf.scene.traverse(obj => {
+    if (!obj.isMesh) return;
+    const entry = byName.get(obj.name) || byName.get(obj.parent?.name);
+    if (!entry) return;
+    const [r, g, b] = entry.color || [200, 200, 200];
+    obj.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(r / 255, g / 255, b / 255).convertSRGBToLinear(),
+                                                   roughness: 0.6, metalness: 0, transparent: true });
+    obj.geometry.deleteAttribute("color");
+    if (!obj.geometry.attributes.normal) obj.geometry.computeVertexNormals();  // trimesh GLBs ship without normals
+    const group = GROUP_ORDER.includes(entry.group) ? entry.group : "other";
+    structures.push({ mesh: obj, entry, group, home: obj.position.clone() });
+  });
+  scene.add(gltf.scene);
+
+  const box = new THREE.Box3().setFromObject(gltf.scene);
+  const size = box.getSize(new THREE.Vector3()).length();
+  controls.target.copy(box.getCenter(new THREE.Vector3()));
+  camera.position.copy(controls.target).add(new THREE.Vector3(0.6, 0.25, 0.8).multiplyScalar(size)); // front-left: glTF +Z is anterior, +X patient left
+  const totalTris = manifest.reduce((s, m) => s + m.triangles, 0);
+  document.getElementById("summary").textContent = `${manifest.length} structures · ${(totalTris / 1e6).toFixed(2)} M triangles`;
+  buildGroupUI();
+  status.textContent = "";
+}
+
+function buildGroupUI() {
+  const counts = {};
+  structures.forEach(s => counts[s.group] = (counts[s.group] || 0) + 1);
+  const el = document.getElementById("groups");
+  el.innerHTML = "";
+  GROUP_ORDER.filter(g => counts[g]).forEach(g => {
+    groupState[g] = { visible: true, opacity: 1, ...GROUP_DEFAULTS[g] };
+    const sample = structures.find(s => s.group === g).mesh.material.color.clone().convertLinearToSRGB();
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<label><input type="checkbox" ${groupState[g].visible ? "checked" : ""}>
+      <span class="swatch" style="background:#${sample.getHexString()}"></span>${g.replace("_", " ")}
+      <span class="count">${counts[g]}</span></label>
+      <input type="range" min="0.05" max="1" step="0.01" value="1">`;
+    row.querySelector("input[type=checkbox]").onchange = e => { groupState[g].visible = e.target.checked; apply(); };
+    row.querySelector("input[type=range]").oninput = e => { groupState[g].opacity = +e.target.value; apply(); };
+    el.appendChild(row);
+  });
+  apply();
+}
+
+function apply() {
+  structures.forEach(s => {
+    const st = groupState[s.group];
+    const sideOk = hemi === "both" || !s.entry.hemisphere || s.entry.hemisphere === hemi;
+    s.mesh.visible = st.visible && sideOk;
+    s.mesh.material.opacity = st.opacity;
+    s.mesh.material.depthWrite = st.opacity > 0.99;  // see-through groups shouldn't hide what's behind them
+  });
+}
+
+document.querySelectorAll("#hemi button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#hemi button").forEach(x => x.classList.toggle("on", x === b));
+  hemi = b.dataset.v; apply();
+});
+
+document.getElementById("explode").oninput = e => {
+  const k = +e.target.value;
+  structures.forEach(s => {
+    const c = new THREE.Vector3(...s.entry.centroid_m).sub(controls.target);
+    s.mesh.position.copy(s.home).addScaledVector(c, k);
+  });
+};
+
+// hover tooltip + click details
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const tip = document.getElementById("tip");
+function pick(ev) {
+  ptr.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(structures.filter(s => s.mesh.visible).map(s => s.mesh), false)[0];
+  return hit && structures.find(s => s.mesh === hit.object);
+}
+renderer.domElement.addEventListener("pointermove", ev => {
+  const s = pick(ev);
+  tip.style.display = s ? "block" : "none";
+  if (s) { tip.textContent = s.entry.name; tip.style.left = ev.clientX + 14 + "px"; tip.style.top = ev.clientY + 10 + "px"; }
+});
+let down;
+renderer.domElement.addEventListener("pointerdown", ev => down = [ev.clientX, ev.clientY]);
+renderer.domElement.addEventListener("pointerup", ev => {
+  if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 4) return;  // a drag, not a click
+  const s = pick(ev), info = document.getElementById("info");
+  if (!s) { info.style.display = "none"; return; }
+  const e = s.entry;
+  document.getElementById("info-name").textContent = e.name;
+  const rows = [
+    ["label", e.label], ["group", e.group ?? "—"], ["hemisphere", e.hemisphere ?? "—"],
+    ...(e.volume_ml != null ? [["volume", `${e.volume_ml} ml`], ["voxels", e.voxels.toLocaleString()]] : []),
+    ...(e.area_cm2 != null ? [["area", `${e.area_cm2} cm²`], ["source", e.source]] : []),
+    ["triangles", e.triangles.toLocaleString()],
+  ];
+  const dl = document.getElementById("info-dl");  // textContent, not innerHTML: manifest strings are data
+  dl.replaceChildren(...rows.flatMap(([k, v]) => {
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = k; dd.textContent = String(v);
+    return [dt, dd];
+  }));
+  info.style.display = "block";
+});
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+});
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+
+load(dir).catch(err => { status.textContent = "failed: " + err.message; console.error(err); });
+</script>
+</body>
+</html>
