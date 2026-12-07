@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from trajectory import affine_inverse, evaluate, load_volume, round_half_up, trilinear
+from trajectory import affine_inverse, evaluate, lerp, load_volume, round_half_up, trilinear
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "trajectories"
@@ -102,6 +102,24 @@ def test_trilinear_clamps_and_interpolates():
     assert trilinear(grid, [0.5, 0.5, 0.5]) == 3.5
     assert trilinear(grid, [-3.0, 0.0, 9.0]) == 4.0  # clamped to (0, 0, 1)
     assert trilinear(grid, [0.25, 1.0, 0.0]) == 2.25
+
+
+def test_flat_distance_field_interpolates_to_itself():
+    grid = np.full((3, 3, 3), 3.0)
+    for v in ([0.1, 0.7, 1.3], [0.3, 0.3, 0.3], [1.9, 0.01, 0.99]):
+        assert trilinear(grid, v) == 3.0
+    assert lerp(3.0, 3.0, 0.7) == 3.0 and lerp(1.0, 2.0, 0.25) == 1.25
+
+
+def test_last_sample_is_the_target_exactly(volume, monkeypatch):
+    import trajectory
+    seen = []
+    real = trajectory.nearest_voxel
+    monkeypatch.setattr(trajectory, "nearest_voxel", lambda vol, v: seen.append(v) or real(vol, v))
+    entry, target = [0.0123, -0.0045, 0.0071], [0.0301, 0.0177, -0.0093]
+    evaluate(volume, entry, target)
+    m = volume.gltf_to_voxel
+    assert seen[-1] == [m[r, 0] * target[0] + m[r, 1] * target[1] + m[r, 2] * target[2] + m[r, 3] for r in range(3)]
 
 
 def test_round_half_up():

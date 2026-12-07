@@ -9,10 +9,12 @@ reproduce tests/fixtures/trajectories/expected.json exactly, so every step below
 
   length_mm = sqrt(dx*dx + dy*dy + dz*dz) * 1000, d = target - entry
   samples   = max(2, ceil(length_mm / step_mm) + 1)
-  sample s  : t = s / (samples - 1), p = entry + d * t, depth = length_mm * s / (samples - 1)
+  sample s  : t = s / (samples - 1), p = entry + d * t (p = target exactly for the last sample),
+              depth = length_mm * s / (samples - 1)
   voxel v   = inv(voxel_to_gltf) @ [p, 1]  (double precision; the inverse by cofactors, see affine_inverse)
   label     = labels[floor(v + 0.5)], 0 if that voxel is outside the volume
-  distance  = trilinear interpolation of ventricle_dist * 0.1 at v clamped to [0, n - 1] (x, then y, then z);
+  distance  = trilinear interpolation of ventricle_dist * 0.1 at v clamped to [0, n - 1] (x, then y, then z,
+              each step a + (b - a) * f);
               samples whose nearest voxel is outside are skipped
   rounding  = y = x * 10^k, half away from zero on y, / 10^k at output only (k = 1 for depths and length,
               2 for min_ventricle_mm): .NET's Math.Round(x, k, MidpointRounding.AwayFromZero)
@@ -95,13 +97,16 @@ def trilinear(grid, v):
         hi.append(min(i + 1, n - 1))
         f.append(c - i)
     (x0, y0, z0), (x1, y1, z1), (fx, fy, fz) = lo, hi, f
-    c00 = grid[x0, y0, z0] * (1 - fx) + grid[x1, y0, z0] * fx
-    c10 = grid[x0, y1, z0] * (1 - fx) + grid[x1, y1, z0] * fx
-    c01 = grid[x0, y0, z1] * (1 - fx) + grid[x1, y0, z1] * fx
-    c11 = grid[x0, y1, z1] * (1 - fx) + grid[x1, y1, z1] * fx
-    c0 = c00 * (1 - fy) + c10 * fy
-    c1 = c01 * (1 - fy) + c11 * fy
-    return float(c0 * (1 - fz) + c1 * fz)
+    c00 = lerp(grid[x0, y0, z0], grid[x1, y0, z0], fx)
+    c10 = lerp(grid[x0, y1, z0], grid[x1, y1, z0], fx)
+    c01 = lerp(grid[x0, y0, z1], grid[x1, y0, z1], fx)
+    c11 = lerp(grid[x0, y1, z1], grid[x1, y1, z1], fx)
+    return float(lerp(lerp(c00, c10, fy), lerp(c01, c11, fy), fz))
+
+
+def lerp(a, b, f):
+    """a + (b - a) * f: exactly a when a == b, so a flat distance field interpolates to itself."""
+    return a + (b - a) * f
 
 
 def label_name(volume, label):
