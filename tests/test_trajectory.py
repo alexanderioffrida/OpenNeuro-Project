@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from trajectory import affine_inverse, evaluate, load_volume, round_half_up, trilinear
+from trajectory import affine_inverse, evaluate, lerp, load_volume, round_half_up, trilinear
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "trajectories"
@@ -104,6 +104,24 @@ def test_trilinear_clamps_and_interpolates():
     assert trilinear(grid, [0.25, 1.0, 0.0]) == 2.25
 
 
+def test_flat_distance_field_interpolates_to_itself():
+    grid = np.full((3, 3, 3), 3.0)
+    for v in ([0.1, 0.7, 1.3], [0.3, 0.3, 0.3], [1.9, 0.01, 0.99]):
+        assert trilinear(grid, v) == 3.0
+    assert lerp(3.0, 3.0, 0.7) == 3.0 and lerp(1.0, 2.0, 0.25) == 1.25
+
+
+def test_last_sample_is_the_target_exactly(volume, monkeypatch):
+    import trajectory
+    seen = []
+    real = trajectory.nearest_voxel
+    monkeypatch.setattr(trajectory, "nearest_voxel", lambda vol, v: seen.append(v) or real(vol, v))
+    entry, target = [0.0123, -0.0045, 0.0071], [0.0301, 0.0177, -0.0093]
+    evaluate(volume, entry, target)
+    m = volume.gltf_to_voxel
+    assert seen[-1] == [m[r, 0] * target[0] + m[r, 1] * target[1] + m[r, 2] * target[2] + m[r, 3] for r in range(3)]
+
+
 def test_round_half_up():
     assert round_half_up(0.25, 1) == 0.3 and round_half_up(2.125, 2) == 2.13 and round_half_up(14.04, 1) == 14.0
     assert round_half_up(0.49999999999999994, 0) == 0.0  # floor(y + 0.5) would give 1.0
@@ -146,6 +164,13 @@ def test_cli_json_matches_evaluate(volume):
                            "--entry", *map(repr, c["entry_m"]), "--target", *map(repr, c["target_m"])],
                           check=True, capture_output=True, text=True, cwd=ROOT).stdout
     assert "Left-Hippocampus" in text and "flags: none" in text
+
+
+def test_cli_accepts_negative_scientific_notation(volume):
+    out = subprocess.run([sys.executable, str(ROOT / "trajectory.py"), str(FIXTURES / "volume"),
+                          "--entry", "-1e-05", "0.001", "-2.5E-3", "--target", "-0.01", "-1e-3", "0.002", "--json"],
+                         check=True, capture_output=True, text=True, cwd=ROOT).stdout
+    assert json.loads(out) == evaluate(volume, [-1e-05, 0.001, -2.5e-3], [-0.01, -1e-3, 0.002])
 
 
 def test_make_fixtures_reproduces_committed_files(tmp_path):

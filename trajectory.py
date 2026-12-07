@@ -9,10 +9,12 @@ reproduce tests/fixtures/trajectories/expected.json exactly, so every step below
 
   length_mm = sqrt(dx*dx + dy*dy + dz*dz) * 1000, d = target - entry
   samples   = max(2, ceil(length_mm / step_mm) + 1)
-  sample s  : t = s / (samples - 1), p = entry + d * t, depth = length_mm * s / (samples - 1)
+  sample s  : t = s / (samples - 1), p = entry + d * t (p = target exactly for the last sample),
+              depth = length_mm * s / (samples - 1)
   voxel v   = inv(voxel_to_gltf) @ [p, 1]  (double precision; the inverse by cofactors, see affine_inverse)
   label     = labels[floor(v + 0.5)], 0 if that voxel is outside the volume
-  distance  = trilinear interpolation of ventricle_dist * 0.1 at v clamped to [0, n - 1] (x, then y, then z);
+  distance  = trilinear interpolation of ventricle_dist * 0.1 at v clamped to [0, n - 1] (x, then y, then z,
+              each step a + (b - a) * f);
               samples whose nearest voxel is outside are skipped
   rounding  = y = x * 10^k, half away from zero on y, / 10^k at output only (k = 1 for depths and length,
               2 for min_ventricle_mm): .NET's Math.Round(x, k, MidpointRounding.AwayFromZero)
@@ -20,6 +22,7 @@ reproduce tests/fixtures/trajectories/expected.json exactly, so every step below
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -95,13 +98,16 @@ def trilinear(grid, v):
         hi.append(min(i + 1, n - 1))
         f.append(c - i)
     (x0, y0, z0), (x1, y1, z1), (fx, fy, fz) = lo, hi, f
-    c00 = grid[x0, y0, z0] * (1 - fx) + grid[x1, y0, z0] * fx
-    c10 = grid[x0, y1, z0] * (1 - fx) + grid[x1, y1, z0] * fx
-    c01 = grid[x0, y0, z1] * (1 - fx) + grid[x1, y0, z1] * fx
-    c11 = grid[x0, y1, z1] * (1 - fx) + grid[x1, y1, z1] * fx
-    c0 = c00 * (1 - fy) + c10 * fy
-    c1 = c01 * (1 - fy) + c11 * fy
-    return float(c0 * (1 - fz) + c1 * fz)
+    c00 = lerp(grid[x0, y0, z0], grid[x1, y0, z0], fx)
+    c10 = lerp(grid[x0, y1, z0], grid[x1, y1, z0], fx)
+    c01 = lerp(grid[x0, y0, z1], grid[x1, y0, z1], fx)
+    c11 = lerp(grid[x0, y1, z1], grid[x1, y1, z1], fx)
+    return float(lerp(lerp(c00, c10, fy), lerp(c01, c11, fy), fz))
+
+
+def lerp(a, b, f):
+    """a + (b - a) * f: exactly a when a == b, so a flat distance field interpolates to itself."""
+    return a + (b - a) * f
 
 
 def label_name(volume, label):
@@ -121,7 +127,7 @@ def evaluate(volume, entry_m, target_m, margin_mm=3.0, step_mm=0.5):
     entered = target_outside = False
     for s in range(samples):
         t = s / (samples - 1)
-        p = [entry[i] + d[i] * t for i in range(3)]
+        p = target if s == samples - 1 else [entry[i] + d[i] * t for i in range(3)]
         depth = length_mm * s / (samples - 1)
         v = [m[r, 0] * p[0] + m[r, 1] * p[1] + m[r, 2] * p[2] + m[r, 3] for r in range(3)]
         index = nearest_voxel(volume, v)
@@ -190,6 +196,8 @@ def main():
     parser.add_argument("--margin-mm", type=float, default=3.0, help="flag paths closer than this to a ventricle")
     parser.add_argument("--step-mm", type=float, default=0.5, help="sample spacing along the path")
     parser.add_argument("--json", action="store_true", help="print the result as JSON")
+    # Before Python 3.13, argparse takes "-1e-05" for an option; scene coordinates often print that way.
+    parser._negative_number_matcher = re.compile(r"^-(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")
     args = parser.parse_args()
     if args.step_mm <= 0:
         parser.error("--step-mm must be positive")
