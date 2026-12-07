@@ -1,6 +1,6 @@
 # 004: Label volume + ventricle distance export
 
-Status: open
+Status: done (PR #3)
 Needs first: none
 
 ## Goal
