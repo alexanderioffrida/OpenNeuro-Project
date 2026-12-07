@@ -117,9 +117,10 @@ async function load(dir) {
     const entry = byName.get(obj.name) || byName.get(obj.parent?.name);
     if (!entry) return;
     const [r, g, b] = entry.color || [200, 200, 200];
-    obj.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(r / 255, g / 255, b / 255).convertSRGBToLinear(),
-                                                   roughness: 0.6, metalness: 0, transparent: true });
-    obj.geometry.deleteAttribute("color");
+    const vertexColors = Boolean(entry.vertex_colors && obj.geometry.attributes.color);  // room scans carry their own colours
+    obj.material = new THREE.MeshStandardMaterial({ color: vertexColors ? 0xffffff : new THREE.Color(r / 255, g / 255, b / 255).convertSRGBToLinear(),
+                                                   vertexColors, roughness: 0.6, metalness: 0, transparent: true });
+    if (!vertexColors) obj.geometry.deleteAttribute("color");
     if (!obj.geometry.attributes.normal) obj.geometry.computeVertexNormals();  // trimesh GLBs ship without normals
     const group = GROUP_ORDER.includes(entry.group) ? entry.group : "other";
     structures.push({ mesh: obj, entry, group, home: obj.position.clone() });
