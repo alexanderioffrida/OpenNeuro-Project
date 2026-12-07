@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from trajectory import evaluate, load_volume, round_half_up, trilinear
+from trajectory import affine_inverse, evaluate, load_volume, round_half_up, trilinear
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "trajectories"
@@ -106,6 +106,15 @@ def test_trilinear_clamps_and_interpolates():
 
 def test_round_half_up():
     assert round_half_up(0.25, 1) == 0.3 and round_half_up(2.125, 2) == 2.13 and round_half_up(14.04, 1) == 14.0
+    assert round_half_up(0.49999999999999994, 0) == 0.0  # floor(y + 0.5) would give 1.0
+    assert round_half_up(-0.25, 1) == -0.3
+
+
+def test_affine_inverse(volume):
+    assert np.allclose(volume.gltf_to_voxel, np.linalg.inv(volume.voxel_to_gltf), rtol=0, atol=1e-9)
+    assert np.allclose(volume.gltf_to_voxel @ volume.voxel_to_gltf, np.eye(4), rtol=0, atol=1e-12)
+    with pytest.raises(ValueError, match="affine"):
+        affine_inverse(np.ones((4, 4)))
 
 
 def test_fixture_cases_are_robust_to_float_noise(volume):
