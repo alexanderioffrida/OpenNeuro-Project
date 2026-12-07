@@ -1,6 +1,6 @@
 # 002: Morph-target export (pial → inflated)
 
-Status: open
+Status: done (PR #4)
 Needs first: none
 
 ## Goal
