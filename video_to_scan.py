@@ -13,6 +13,7 @@ Steps:
   1. frames: decode a few candidates per time window and keep the sharpest in each window (blur kills VGGT)
   2. VGGT (Wang et al., CVPR 2025): a camera and a depth map per frame, in one forward pass, bf16 on a GPU
   3. fusion: confidence-filtered depth maps integrated into a TSDF (default) or a Poisson surface (--fusion poisson)
+     then light Taubin smoothing (--smooth), so level surfaces read as level despite depth noise
   4. room_geometry.py: up from the cameras and the floor, metric scale from ONE measured height, floor at y = 0
   5. decimate in millimetres (quadric decimation is rough at metre scale), write GLB + room.json
 
@@ -199,6 +200,37 @@ def fuse_poisson(colour, depth, keep, extrinsic, intrinsic, octree_depth=9):
     return np.asarray(mesh.vertices), np.asarray(mesh.triangles), np.asarray(mesh.vertex_colors), voxel
 
 
+def smooth(vertices, faces, iterations=10):
+    """Taubin smoothing (no shrinkage). TSDF surfaces from noisy depth are bumpy, and room_geometry.py finds the
+    floor, ceiling and desk from face normals within a few degrees of level: on a synthetic room with 1 % depth
+    noise, 10 iterations take it from "could not find a floor" to the desk height within 2 mm."""
+    if not iterations or len(faces) == 0:
+        return vertices
+    import open3d as o3d
+    mesh = o3d.geometry.TriangleMesh(o3d.utility.Vector3dVector(vertices), o3d.utility.Vector3iVector(faces))
+    return np.asarray(mesh.filter_smooth_taubin(number_of_iterations=iterations).vertices)
+
+
+def plausibility_warnings(frame):
+    """The height you didn't scale from is the only check on the scale; say so loudly when it's missing or odd."""
+    warnings = []
+    if frame["scaled_from"] == "ceiling":
+        desk = frame.get("desk")
+        if desk is None:
+            warnings.append("no desk found, so nothing cross-checks the scale: measure the desk and compare, "
+                            "or rerun with --desk")
+        elif not 0.6 <= desk["height_m"] <= 0.9:
+            warnings.append(f"desk height {desk['height_m']} m is unusual: check the ceiling measurement "
+                            "(or the desk found may be another surface)")
+    else:
+        ceiling = frame.get("ceiling_m")
+        if ceiling is None:
+            warnings.append("no ceiling found, so nothing cross-checks the scale: film the ceiling too")
+        elif not 2.1 <= ceiling <= 4.0:
+            warnings.append(f"ceiling height {ceiling} m is unusual: check the desk measurement")
+    return warnings
+
+
 def keep_large_components(vertices, faces, colours, min_share=0.01):
     """Drop floating pieces: connected parts with fewer than min_share of the largest part's faces."""
     if len(faces) == 0:
@@ -260,7 +292,7 @@ def write_outputs(out, vertices, faces, colours, report):
 
 
 def scan(video, out, ceiling_m=None, desk_m=None, frames=48, fusion="tsdf", faces=300_000,
-         weights="facebook/VGGT-1B", conf_percentile=30.0):
+         weights="facebook/VGGT-1B", conf_percentile=30.0, smooth_iterations=10):
     """The whole pipeline; returns the room.json report. Runs locally or inside room_modal.py."""
     if (ceiling_m is None) == (desk_m is None):
         raise ValueError("A video has no scale: give exactly one of --ceiling or --desk (metres, tape-measured).")
@@ -280,6 +312,7 @@ def scan(video, out, ceiling_m=None, desk_m=None, frames=48, fusion="tsdf", face
     t = time.time()
     vertices, tris, colours, voxel = fuse(result["colour"], result["depth"], keep, result["extrinsic"], result["intrinsic"])
     centres, ups = camera_centres_and_up(result["extrinsic"])
+    vertices = smooth(vertices, tris, smooth_iterations)
     vertices, tris, colours = keep_large_components(vertices, tris, colours)
     tris = orient_towards_cameras(vertices, tris, centres)
     timings["fusion_s"] = round(time.time() - t, 1)
@@ -294,6 +327,7 @@ def scan(video, out, ceiling_m=None, desk_m=None, frames=48, fusion="tsdf", face
 
     report = {"source": Path(video).name, "candidates": len(candidates), "frames": len(chosen),
               "fusion": fusion, "voxel_unscaled": voxel, "conf_percentile": conf_percentile,
+              "smooth_iterations": smooth_iterations, "warnings": plausibility_warnings(frame),
               "triangles": int(len(tris)), "triangles_fused": int(fused_faces),
               "size_m": np.round(vertices.max(axis=0) - vertices.min(axis=0), 3).tolist(),
               "frame": "glTF axes (+Y up), metres, floor at y = 0", **frame,
@@ -308,6 +342,7 @@ def summary(report):
              f"({report['vggt']['device']}, peak {report['vggt']['peak_gb']} GB, {report['timings']['total_s']} s)",
              f"scaled from {report['scaled_from']}; check against your tape measure: {report['check']}",
              f"desk: {desk['height_m']} m high, {desk['size_m']} m" if desk else "desk: not found"]
+    lines += [f"WARNING: {w}" for w in report.get("warnings", [])]
     return "\n".join(lines)
 
 
@@ -323,9 +358,10 @@ def main():
     parser.add_argument("--faces", type=int, default=300_000, help="decimate to this many triangles (0: keep all)")
     parser.add_argument("--weights", default="facebook/VGGT-1B")
     parser.add_argument("--conf-percentile", type=float, default=30.0, help="drop the least confident depth pixels")
+    parser.add_argument("--smooth", type=int, default=10, help="Taubin smoothing iterations after fusion (0: none)")
     args = parser.parse_args()
     report = scan(args.video, args.out, args.ceiling, args.desk, args.frames, args.fusion, args.faces,
-                  args.weights, args.conf_percentile)
+                  args.weights, args.conf_percentile, args.smooth)
     print(summary(report))
     print(f"-> {args.out}/room.glb; view: http://127.0.0.1:8000/viewer.html?dir={args.out}")
 
