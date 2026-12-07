@@ -1,0 +1,201 @@
+{
+  "through_B": {
+    "entry_m": [
+      0.03725,
+      0.0007151963287254058,
+      0.025322401428048674
+    ],
+    "target_m": [
+      -0.0027500000000000024,
+      0.0009613982669784589,
+      0.025278989383631944
+    ],
+    "margin_mm": 3.0,
+    "step_mm": 0.5,
+    "length_mm": 40.0,
+    "samples": 82,
+    "target_label": "Left-Cerebral-White-Matter",
+    "regions": [
+      {
+        "name": "Left-Cerebral-White-Matter",
+        "label": 2,
+        "from_mm": 0.0,
+        "to_mm": 13.8
+      },
+      {
+        "name": "Left-Hippocampus",
+        "label": 17,
+        "from_mm": 14.3,
+        "to_mm": 24.2
+      },
+      {
+        "name": "Left-Cerebral-White-Matter",
+        "label": 2,
+        "from_mm": 24.7,
+        "to_mm": 40.0
+      }
+    ],
+    "min_ventricle_mm": 11.0,
+    "min_ventricle_at_mm": 40.0,
+    "flags": []
+  },
+  "clear_5mm": {
+    "entry_m": [
+      0.03725,
+      0.004019320181794701,
+      0.009508396066863973
+    ],
+    "target_m": [
+      0.002249999999999995,
+      0.00426552212004775,
+      0.009464984022447241
+    ],
+    "margin_mm": 3.0,
+    "step_mm": 0.5,
+    "length_mm": 35.0,
+    "samples": 72,
+    "target_label": "Left-Cerebral-White-Matter",
+    "regions": [
+      {
+        "name": "Left-Cerebral-White-Matter",
+        "label": 2,
+        "from_mm": 0.0,
+        "to_mm": 35.0
+      }
+    ],
+    "min_ventricle_mm": 5.0,
+    "min_ventricle_at_mm": 35.0,
+    "flags": []
+  },
+  "near_2mm": {
+    "entry_m": [
+      0.03725,
+      0.006973743440831324,
+      0.008987451533863183
+    ],
+    "target_m": [
+      0.002249999999999995,
+      0.007219945379084377,
+      0.00894403948944645
+    ],
+    "margin_mm": 3.0,
+    "step_mm": 0.5,
+    "length_mm": 35.0,
+    "samples": 72,
+    "target_label": "Left-Cerebral-White-Matter",
+    "regions": [
+      {
+        "name": "Left-Cerebral-White-Matter",
+        "label": 2,
+        "from_mm": 0.0,
+        "to_mm": 35.0
+      }
+    ],
+    "min_ventricle_mm": 2.0,
+    "min_ventricle_at_mm": 35.0,
+    "flags": [
+      "ventricle_margin"
+    ]
+  },
+  "through_ventricle": {
+    "entry_m": [
+      0.032499999999999994,
+      -0.016169238754955566,
+      0.013068183709036046
+    ],
+    "target_m": [
+      0.032499999999999994,
+      0.018299032600471717,
+      0.006990497490693484
+    ],
+    "margin_mm": 3.0,
+    "step_mm": 0.5,
+    "length_mm": 35.0,
+    "samples": 71,
+    "target_label": "Left-Cerebral-White-Matter",
+    "regions": [
+      {
+        "name": "Left-Cerebral-White-Matter",
+        "label": 2,
+        "from_mm": 0.0,
+        "to_mm": 25.0
+      },
+      {
+        "name": "Left-Lateral-Ventricle",
+        "label": 4,
+        "from_mm": 25.5,
+        "to_mm": 29.0
+      },
+      {
+        "name": "Left-Cerebral-White-Matter",
+        "label": 2,
+        "from_mm": 29.5,
+        "to_mm": 35.0
+      }
+    ],
+    "min_ventricle_mm": 0.0,
+    "min_ventricle_at_mm": 26.0,
+    "flags": [
+      "enters_ventricle",
+      "ventricle_margin"
+    ]
+  },
+  "exits_volume": {
+    "entry_m": [
+      0.032249999999999994,
+      -0.01666164263146167,
+      0.01315500779786951
+    ],
+    "target_m": [
+      -0.017750000000000002,
+      -0.01641544069320862,
+      0.013111595753452778
+    ],
+    "margin_mm": 3.0,
+    "step_mm": 0.5,
+    "length_mm": 50.0,
+    "samples": 102,
+    "target_label": null,
+    "regions": [
+      {
+        "name": "Left-Cerebral-White-Matter",
+        "label": 2,
+        "from_mm": 0.0,
+        "to_mm": 37.1
+      }
+    ],
+    "min_ventricle_mm": 26.06,
+    "min_ventricle_at_mm": 37.1,
+    "flags": [
+      "target_outside_volume"
+    ]
+  },
+  "zero_length": {
+    "entry_m": [
+      0.032499999999999994,
+      -0.01641544069320862,
+      0.013111595753452778
+    ],
+    "target_m": [
+      0.032499999999999994,
+      -0.01641544069320862,
+      0.013111595753452778
+    ],
+    "margin_mm": 3.0,
+    "step_mm": 0.5,
+    "length_mm": 0.0,
+    "samples": 2,
+    "target_label": "Left-Cerebral-White-Matter",
+    "regions": [
+      {
+        "name": "Left-Cerebral-White-Matter",
+        "label": 2,
+        "from_mm": 0.0,
+        "to_mm": 0.0
+      }
+    ],
+    "min_ventricle_mm": 26.0,
+    "min_ventricle_at_mm": 0.0,
+    "flags": []
+  }
+}
