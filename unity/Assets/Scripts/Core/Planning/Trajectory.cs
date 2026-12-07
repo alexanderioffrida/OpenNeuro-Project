@@ -77,7 +77,10 @@ namespace OpenNeuro.Core.Planning
             for (int s = 0; s < samples; s++)
             {
                 double t = (double)s / (samples - 1);
-                double px = entryM[0] + dx * t, py = entryM[1] + dy * t, pz = entryM[2] + dz * t;
+                bool atTarget = s == samples - 1;  // the target exactly, not entry + d * 1
+                double px = atTarget ? targetM[0] : entryM[0] + dx * t;
+                double py = atTarget ? targetM[1] : entryM[1] + dy * t;
+                double pz = atTarget ? targetM[2] : entryM[2] + dz * t;
                 double depth = lengthMm * s / (samples - 1);
                 for (int r = 0; r < 3; r++)
                     voxel[r] = m[r, 0] * px + m[r, 1] * py + m[r, 2] * pz + m[r, 3];
@@ -165,13 +168,17 @@ namespace OpenNeuro.Core.Planning
                 f[a] = c - i;
             }
             double fx = f[0], fy = f[1], fz = f[2];
-            double c00 = v.DistanceMmAt(lo[0], lo[1], lo[2]) * (1 - fx) + v.DistanceMmAt(hi[0], lo[1], lo[2]) * fx;
-            double c10 = v.DistanceMmAt(lo[0], hi[1], lo[2]) * (1 - fx) + v.DistanceMmAt(hi[0], hi[1], lo[2]) * fx;
-            double c01 = v.DistanceMmAt(lo[0], lo[1], hi[2]) * (1 - fx) + v.DistanceMmAt(hi[0], lo[1], hi[2]) * fx;
-            double c11 = v.DistanceMmAt(lo[0], hi[1], hi[2]) * (1 - fx) + v.DistanceMmAt(hi[0], hi[1], hi[2]) * fx;
-            double c0 = c00 * (1 - fy) + c10 * fy;
-            double c1 = c01 * (1 - fy) + c11 * fy;
-            return c0 * (1 - fz) + c1 * fz;
+            double c00 = Lerp(v.DistanceMmAt(lo[0], lo[1], lo[2]), v.DistanceMmAt(hi[0], lo[1], lo[2]), fx);
+            double c10 = Lerp(v.DistanceMmAt(lo[0], hi[1], lo[2]), v.DistanceMmAt(hi[0], hi[1], lo[2]), fx);
+            double c01 = Lerp(v.DistanceMmAt(lo[0], lo[1], hi[2]), v.DistanceMmAt(hi[0], lo[1], hi[2]), fx);
+            double c11 = Lerp(v.DistanceMmAt(lo[0], hi[1], hi[2]), v.DistanceMmAt(hi[0], hi[1], hi[2]), fx);
+            return Lerp(Lerp(c00, c10, fy), Lerp(c01, c11, fy), fz);
+        }
+
+        /// <summary>a + (b - a) * f, as in trajectory.py: exactly a when a == b.</summary>
+        static double Lerp(double a, double b, double f)
+        {
+            return a + (b - a) * f;
         }
     }
 }
