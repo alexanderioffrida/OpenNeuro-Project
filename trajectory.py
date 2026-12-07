@@ -126,7 +126,7 @@ def evaluate(volume, entry_m, target_m, margin_mm=3.0, step_mm=0.5):
     entered = target_outside = False
     for s in range(samples):
         t = s / (samples - 1)
-        p = [entry[i] + d[i] * t for i in range(3)]
+        p = target if s == samples - 1 else [entry[i] + d[i] * t for i in range(3)]
         depth = length_mm * s / (samples - 1)
         v = [m[r, 0] * p[0] + m[r, 1] * p[1] + m[r, 2] * p[2] + m[r, 3] for r in range(3)]
         index = nearest_voxel(volume, v)
