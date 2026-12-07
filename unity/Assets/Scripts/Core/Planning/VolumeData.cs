@@ -77,37 +77,35 @@ namespace OpenNeuro.Core.Planning
             return m;
         }
 
-        /// <summary>4x4 inverse by Gauss-Jordan elimination with partial pivoting.</summary>
+        /// <summary>
+        /// Inverse of a 4x4 affine (last row 0 0 0 1) by cofactors. Same formula and operation order as
+        /// affine_inverse in trajectory.py, so both produce the same bits and a sample exactly on a voxel
+        /// boundary rounds the same way in both.
+        /// </summary>
         public static double[,] Invert(double[,] m)
         {
-            var a = new double[4, 8];
-            for (int r = 0; r < 4; r++)
+            if (m[3, 0] != 0.0 || m[3, 1] != 0.0 || m[3, 2] != 0.0 || m[3, 3] != 1.0)
+                throw new ArgumentException("voxel_to_gltf must be affine (last row 0 0 0 1)");
+            var cof = new double[3, 3];
+            cof[0, 0] = m[1, 1] * m[2, 2] - m[1, 2] * m[2, 1];
+            cof[0, 1] = m[0, 2] * m[2, 1] - m[0, 1] * m[2, 2];
+            cof[0, 2] = m[0, 1] * m[1, 2] - m[0, 2] * m[1, 1];
+            cof[1, 0] = m[1, 2] * m[2, 0] - m[1, 0] * m[2, 2];
+            cof[1, 1] = m[0, 0] * m[2, 2] - m[0, 2] * m[2, 0];
+            cof[1, 2] = m[0, 2] * m[1, 0] - m[0, 0] * m[1, 2];
+            cof[2, 0] = m[1, 0] * m[2, 1] - m[1, 1] * m[2, 0];
+            cof[2, 1] = m[0, 1] * m[2, 0] - m[0, 0] * m[2, 1];
+            cof[2, 2] = m[0, 0] * m[1, 1] - m[0, 1] * m[1, 0];
+            double det = m[0, 0] * cof[0, 0] + m[0, 1] * cof[1, 0] + m[0, 2] * cof[2, 0];
+            if (det == 0.0) throw new ArgumentException("voxel_to_gltf is singular");
+            var inv = new double[4, 4];
+            for (int r = 0; r < 3; r++)
             {
-                for (int c = 0; c < 4; c++) a[r, c] = m[r, c];
-                a[r, 4 + r] = 1.0;
+                for (int c = 0; c < 3; c++) inv[r, c] = cof[r, c] / det;
+                inv[r, 3] = -(inv[r, 0] * m[0, 3] + inv[r, 1] * m[1, 3] + inv[r, 2] * m[2, 3]);
             }
-            for (int col = 0; col < 4; col++)
-            {
-                int pivot = col;
-                for (int r = col + 1; r < 4; r++)
-                    if (Math.Abs(a[r, col]) > Math.Abs(a[pivot, col])) pivot = r;
-                if (a[pivot, col] == 0.0) throw new ArgumentException("matrix is singular");
-                if (pivot != col)
-                    for (int c = 0; c < 8; c++) { double t = a[col, c]; a[col, c] = a[pivot, c]; a[pivot, c] = t; }
-                double inv = 1.0 / a[col, col];
-                for (int c = 0; c < 8; c++) a[col, c] *= inv;
-                for (int r = 0; r < 4; r++)
-                {
-                    if (r == col || a[r, col] == 0.0) continue;
-                    double f = a[r, col];
-                    for (int c = 0; c < 8; c++) a[r, c] -= f * a[col, c];
-                }
-            }
-            var result = new double[4, 4];
-            for (int r = 0; r < 4; r++)
-                for (int c = 0; c < 4; c++)
-                    result[r, c] = a[r, 4 + c];
-            return result;
+            inv[3, 3] = 1.0;
+            return inv;
         }
     }
 }
