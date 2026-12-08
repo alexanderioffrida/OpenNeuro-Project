@@ -1,0 +1,106 @@
+{
+  "source": "video.mov",
+  "candidates": 192,
+  "frames": 48,
+  "refused_from": "meshes/room/vggt.npz",
+  "fusion": "tsdf",
+  "voxel_unscaled": 0.006627697745958964,
+  "voxel_divisor": 120.0,
+  "trunc_voxels": 6.0,
+  "conf_percentile": 60.0,
+  "smooth_iterations": 10,
+  "warnings": [],
+  "triangles": 300000,
+  "triangles_fused": 356884,
+  "size_m": [
+    6.116,
+    3.67,
+    8.659
+  ],
+  "frame": "glTF axes (+Y up), metres, floor at y = 0",
+  "transform": [
+    [
+      -4.381701818038105,
+      -0.06401980799801335,
+      -0.3908084249772189,
+      -1.5628622352152346
+    ],
+    [
+      0.06401980799801335,
+      -4.399094671560562,
+      0.0028491891982884484,
+      1.9991404123231338
+    ],
+    [
+      -0.39080842497721885,
+      -0.0028491891982884484,
+      4.382168554509907,
+      -2.823743738194717
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "scale": 4.399561408032364,
+  "up_in": [
+    0.0146,
+    -0.9999,
+    0.0006
+  ],
+  "floor_m": 0.0,
+  "ceiling_m": 3.42,
+  "ceiling_found": true,
+  "desk": {
+    "height_m": 0.8901,
+    "center_m": [
+      -0.027,
+      0.8901,
+      0.4749
+    ],
+    "size_m": [
+      4.8734,
+      1.7514
+    ],
+    "yaw_deg": 84.42,
+    "area_m2": 5.2835
+  },
+  "scaled_from": "ceiling",
+  "check": {
+    "desk_height_m": 0.8901
+  },
+  "bbox_m": [
+    [
+      -3.0592,
+      -0.1577,
+      -4.3302
+    ],
+    [
+      3.0592,
+      3.5121,
+      4.3302
+    ]
+  ],
+  "vggt": {
+    "weights": "facebook/VGGT-1B",
+    "device": "NVIDIA L4",
+    "dtype": "torch.bfloat16",
+    "frames": 48,
+    "input_hw": [
+      518,
+      518
+    ],
+    "mode": "pad",
+    "load_s": 21.5,
+    "inference_s": 19.5,
+    "peak_gb": 11.94
+  },
+  "timings": {
+    "frames_s": 15.3,
+    "vggt_s": 46.2,
+    "fusion_s": 4.8,
+    "total_s": 6.3
+  }
+}

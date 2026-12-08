@@ -2,12 +2,16 @@
 
     python video_to_scan.py data/room/ROOM.mov meshes/room --ceiling 2.62      # or --desk 0.74
     modal run room_modal.py --video data/room/ROOM.mov --ceiling 2.62          # the same, on a Modal GPU
+    python video_to_scan.py meshes/room/vggt.npz meshes/room/t8 --trunc 8      # re-fuse only: no video, no GPU
+    modal run room_modal.py --refuse meshes/room --trunc 8 --out meshes/room/t8  # the same, on a Modal CPU
 
 Writes into the output folder:
   room.glb       the room, glTF axes (+Y up), metres, floor at y = 0, vertex colours  (Unity loads this)
   scene.glb      the same mesh as one node called "room", plus manifest.json  (for viewer.html?dir=...)
   room.json      scale, floor/ceiling/desk, the height you didn't scale from (check it with a tape measure),
-                 frames used, VGGT device / peak memory / timings
+                 frames used, fusion settings, VGGT device / peak memory / timings
+  vggt.npz       VGGT's output (colour, depth, confidence, cameras) and the scale used, so steps 3-5 can be
+                 rerun with other fusion settings in seconds (scans only; ~100 MB, not for git)
 
 Steps:
   1. frames: decode a few candidates per time window and keep the sharpest in each window (blur kills VGGT)
@@ -37,6 +41,13 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 VGGT_SIZE = 518  # VGGT's input width (crop mode) or longest side (pad mode)
+VGGT_FILE = "vggt.npz"
+
+# Fusion defaults. VGGT's depth maps disagree by a few voxels from frame to frame, which a narrow band
+# fuses into stacked, flaky layers; a wider band and only the confident half of the pixels merge them.
+CONF_PERCENTILE = 50.0  # drop pixels below this confidence percentile
+VOXEL_DIVISOR = 160.0   # voxel = median depth / this
+TRUNC_VOXELS = 6.0      # TSDF truncation band, in voxels
 
 
 # ---------- 1. frames ----------
@@ -136,7 +147,26 @@ def camera_centres_and_up(extrinsic):
     return centres, -rotation[:, 1, :]                          # R^T (0, -1, 0)
 
 
-def keep_mask(depth, conf, valid, conf_percentile=30.0):
+def save_vggt(path, result, meta):
+    """VGGT's output plus `meta` (source, frames, scale, timings) in one npz. Colour is stored as uint8,
+    which is all fusion uses."""
+    np.savez_compressed(path, colour=(np.clip(result["colour"], 0, 1) * 255).round().astype(np.uint8),
+                        depth=result["depth"], conf=result["conf"], valid=result["valid"],
+                        extrinsic=result["extrinsic"], intrinsic=result["intrinsic"],
+                        meta=np.array(json.dumps({**meta, "vggt": result["stats"]})))
+
+
+def load_vggt(path):
+    """(result, meta) as run_vggt and scan made them."""
+    with np.load(path) as f:
+        result = {k: f[k] for k in ("depth", "conf", "valid", "extrinsic", "intrinsic")}
+        result["colour"] = f["colour"].astype(np.float32) / 255
+        meta = json.loads(str(f["meta"]))
+    result["stats"] = meta.pop("vggt")
+    return result, meta
+
+
+def keep_mask(depth, conf, valid, conf_percentile=CONF_PERCENTILE):
     """Pixels worth fusing: real image, positive finite depth, confidence above the given percentile."""
     keep = valid[None] & np.isfinite(depth) & (depth > 0)
     if keep.any():
@@ -159,14 +189,16 @@ def unproject(depth, keep, extrinsic, intrinsic):
 
 # ---------- 3. fusion ----------
 
-def fuse_tsdf(colour, depth, keep, extrinsic, intrinsic, voxel=None):
+def fuse_tsdf(colour, depth, keep, extrinsic, intrinsic, voxel=None, voxel_divisor=VOXEL_DIVISOR,
+              trunc_voxels=TRUNC_VOXELS):
     """Integrate every kept depth map into one TSDF and extract a coloured triangle mesh.
-    Units are VGGT's (unscaled), so the voxel size is relative to the scene: median depth / 200."""
+    Units are VGGT's (unscaled), so the voxel size is relative to the scene: median depth / voxel_divisor."""
     import open3d as o3d
-    voxel = voxel or float(np.median(depth[keep])) / 200
+    voxel = voxel or float(np.median(depth[keep])) / voxel_divisor
     far = float(np.percentile(depth[keep], 98)) * 1.05
     volume = o3d.pipelines.integration.ScalableTSDFVolume(
-        voxel_length=voxel, sdf_trunc=4 * voxel, color_type=o3d.pipelines.integration.TSDFVolumeColorType.RGB8)
+        voxel_length=voxel, sdf_trunc=trunc_voxels * voxel,
+        color_type=o3d.pipelines.integration.TSDFVolumeColorType.RGB8)
     height, width = depth.shape[1:]
     for c, d, k, e, K in zip(colour, depth, keep, extrinsic, intrinsic):
         rgbd = o3d.geometry.RGBDImage.create_from_color_and_depth(
@@ -180,14 +212,14 @@ def fuse_tsdf(colour, depth, keep, extrinsic, intrinsic, voxel=None):
     return np.asarray(mesh.vertices), np.asarray(mesh.triangles), np.asarray(mesh.vertex_colors), voxel
 
 
-def fuse_poisson(colour, depth, keep, extrinsic, intrinsic, octree_depth=9):
+def fuse_poisson(colour, depth, keep, extrinsic, intrinsic, voxel_divisor=VOXEL_DIVISOR, octree_depth=9):
     """Fallback: one point cloud with normals facing the cameras, then screened Poisson, trimmed where points are sparse."""
     import open3d as o3d
     points, frame = unproject(depth, keep, extrinsic, intrinsic)
     centres, _ = camera_centres_and_up(extrinsic)
     cloud = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(points))
     cloud.colors = o3d.utility.Vector3dVector(colour[keep].astype(np.float64))
-    voxel = float(np.median(depth[keep])) / 200
+    voxel = float(np.median(depth[keep])) / voxel_divisor
     cloud, _, picked = cloud.voxel_down_sample_and_trace(voxel, cloud.get_min_bound(), cloud.get_max_bound())
     frame = frame[[int(np.asarray(ix)[0]) for ix in picked]]  # one source point per voxel decides its camera
     cloud.estimate_normals(o3d.geometry.KDTreeSearchParamHybrid(radius=4 * voxel, max_nn=30))
@@ -291,12 +323,16 @@ def write_outputs(out, vertices, faces, colours, report):
     (out / "room.json").write_text(json.dumps(report, indent=2))
 
 
-def scan(video, out, ceiling_m=None, desk_m=None, frames=48, fusion="tsdf", faces=300_000,
-         weights="facebook/VGGT-1B", conf_percentile=30.0, smooth_iterations=10):
-    """The whole pipeline; returns the room.json report. Runs locally or inside room_modal.py."""
+def check_scale(ceiling_m, desk_m):
     if (ceiling_m is None) == (desk_m is None):
         raise ValueError("A video has no scale: give exactly one of --ceiling or --desk (metres, tape-measured).")
-    import room_geometry  # tickets/007-room-geometry.md
+
+
+def scan(video, out, ceiling_m=None, desk_m=None, frames=48, fusion="tsdf", faces=300_000,
+         weights="facebook/VGGT-1B", **fusion_options):
+    """The whole pipeline; returns the room.json report. Runs locally or inside room_modal.py.
+    fusion_options: conf_percentile, voxel_divisor, trunc_voxels, smooth_iterations (see fuse_and_write)."""
+    check_scale(ceiling_m, desk_m)
     timings, start = {}, time.time()
     with tempfile.TemporaryDirectory() as tmp:
         candidates = extract_candidates(video, tmp, frames)
@@ -307,15 +343,42 @@ def scan(video, out, ceiling_m=None, desk_m=None, frames=48, fusion="tsdf", face
         result = run_vggt(chosen, weights)
     timings["vggt_s"] = round(time.time() - start - timings["frames_s"], 1)
 
-    keep = keep_mask(result["depth"], result["conf"], result["valid"], conf_percentile)
-    fuse = fuse_tsdf if fusion == "tsdf" else fuse_poisson
+    meta = {"source": Path(video).name, "candidates": len(candidates), "frames": len(chosen),
+            "ceiling_m": ceiling_m, "desk_m": desk_m, "timings": timings}
+    Path(out).mkdir(parents=True, exist_ok=True)
+    save_vggt(Path(out) / VGGT_FILE, result, meta)
+    return fuse_and_write(result, meta, out, ceiling_m, desk_m, fusion, faces, started=start, **fusion_options)
+
+
+def refuse(npz, out=None, ceiling_m=None, desk_m=None, fusion="tsdf", faces=300_000, label=None, **fusion_options):
+    """Steps 3-5 again from a saved vggt.npz, to try fusion settings without the GPU. Writes next to the npz
+    unless `out` is given, and scales from the npz's height unless a ceiling or desk height is given."""
+    start = time.time()
+    result, meta = load_vggt(npz)
+    if ceiling_m is None and desk_m is None:
+        ceiling_m, desk_m = meta["ceiling_m"], meta["desk_m"]
+    return fuse_and_write(result, meta, out or Path(npz).parent, ceiling_m, desk_m, fusion, faces, started=start,
+                          refused_from=label or Path(npz).name, **fusion_options)
+
+
+def fuse_and_write(result, meta, out, ceiling_m=None, desk_m=None, fusion="tsdf", faces=300_000,
+                   conf_percentile=CONF_PERCENTILE, voxel_divisor=VOXEL_DIVISOR, trunc_voxels=TRUNC_VOXELS,
+                   smooth_iterations=10, started=None, refused_from=None):
+    """Steps 3-5 on VGGT's output (run_vggt or load_vggt); writes the output folder, returns the room.json report."""
+    check_scale(ceiling_m, desk_m)
+    import room_geometry  # tickets/007-room-geometry.md
     t = time.time()
-    vertices, tris, colours, voxel = fuse(result["colour"], result["depth"], keep, result["extrinsic"], result["intrinsic"])
+    keep = keep_mask(result["depth"], result["conf"], result["valid"], conf_percentile)
+    views = (result["colour"], result["depth"], keep, result["extrinsic"], result["intrinsic"])
+    if fusion == "tsdf":
+        vertices, tris, colours, voxel = fuse_tsdf(*views, voxel_divisor=voxel_divisor, trunc_voxels=trunc_voxels)
+    else:
+        vertices, tris, colours, voxel = fuse_poisson(*views, voxel_divisor=voxel_divisor)
     centres, ups = camera_centres_and_up(result["extrinsic"])
     vertices = smooth(vertices, tris, smooth_iterations)
     vertices, tris, colours = keep_large_components(vertices, tris, colours)
     tris = orient_towards_cameras(vertices, tris, centres)
-    timings["fusion_s"] = round(time.time() - t, 1)
+    timings = {**meta["timings"], "fusion_s": round(time.time() - t, 1)}
     if len(tris) == 0:
         raise ValueError("fusion produced an empty mesh; refilm slower, with more texture and light")
 
@@ -323,10 +386,12 @@ def scan(video, out, ceiling_m=None, desk_m=None, frames=48, fusion="tsdf", face
     vertices = room_geometry.apply(np.asarray(frame["transform"]), vertices)
     fused_faces = len(tris)
     vertices, tris, colours = decimate_mm(vertices, tris, colours, faces)
-    timings["total_s"] = round(time.time() - start, 1)
+    timings["total_s"] = round(time.time() - (started or t), 1)
 
-    report = {"source": Path(video).name, "candidates": len(candidates), "frames": len(chosen),
-              "fusion": fusion, "voxel_unscaled": voxel, "conf_percentile": conf_percentile,
+    report = {"source": meta["source"], "candidates": meta["candidates"], "frames": meta["frames"],
+              **({"refused_from": refused_from} if refused_from else {}),
+              "fusion": fusion, "voxel_unscaled": voxel, "voxel_divisor": voxel_divisor,
+              "trunc_voxels": trunc_voxels, "conf_percentile": conf_percentile,
               "smooth_iterations": smooth_iterations, "warnings": plausibility_warnings(frame),
               "triangles": int(len(tris)), "triangles_fused": int(fused_faces),
               "size_m": np.round(vertices.max(axis=0) - vertices.min(axis=0), 3).tolist(),
@@ -337,9 +402,12 @@ def scan(video, out, ceiling_m=None, desk_m=None, frames=48, fusion="tsdf", face
 
 
 def summary(report):
-    desk = report.get("desk")
-    lines = [f"{report['triangles']} triangles, {report['size_m']} m, from {report['frames']} frames "
-             f"({report['vggt']['device']}, peak {report['vggt']['peak_gb']} GB, {report['timings']['total_s']} s)",
+    desk, vggt, total = report.get("desk"), report["vggt"], report["timings"]["total_s"]
+    run = (f"re-fused from {report['refused_from']} in {total} s" if report.get("refused_from")
+           else f"{vggt['device']}, peak {vggt['peak_gb']} GB, {total} s")
+    lines = [f"{report['triangles']} triangles, {report['size_m']} m, from {report['frames']} frames ({run})",
+             f"fusion: {report['fusion']}, top {100 - report['conf_percentile']:g} % confidence, "
+             f"voxel = median depth / {report['voxel_divisor']:g}, band {report['trunc_voxels']:g} voxels",
              f"scaled from {report['scaled_from']}; check against your tape measure: {report['check']}",
              f"desk: {desk['height_m']} m high, {desk['size_m']} m" if desk else "desk: not found"]
     lines += [f"WARNING: {w}" for w in report.get("warnings", [])]
@@ -348,22 +416,37 @@ def summary(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("video", type=Path)
-    parser.add_argument("out", type=Path, help="output folder, e.g. meshes/room")
-    scale = parser.add_mutually_exclusive_group(required=True)
-    scale.add_argument("--ceiling", type=float, help="floor-to-ceiling height in metres")
+    parser.add_argument("input", type=Path, help=f"a video, or a {VGGT_FILE} from an earlier scan to re-fuse")
+    parser.add_argument("out", type=Path, nargs="?",
+                        help=f"output folder, e.g. meshes/room (re-fuse: defaults to the {VGGT_FILE}'s folder)")
+    scale = parser.add_mutually_exclusive_group()
+    scale.add_argument("--ceiling", type=float, help="floor-to-ceiling height in metres (re-fuse: default as scanned)")
     scale.add_argument("--desk", type=float, help="floor-to-desk-top height in metres")
     parser.add_argument("--frames", type=int, default=48, help="frames given to VGGT (default 48; ~11 GB in bf16)")
     parser.add_argument("--fusion", choices=["tsdf", "poisson"], default="tsdf")
     parser.add_argument("--faces", type=int, default=300_000, help="decimate to this many triangles (0: keep all)")
     parser.add_argument("--weights", default="facebook/VGGT-1B")
-    parser.add_argument("--conf-percentile", type=float, default=30.0, help="drop the least confident depth pixels")
+    parser.add_argument("--conf-percentile", type=float, default=CONF_PERCENTILE,
+                        help=f"drop depth pixels below this confidence percentile (default {CONF_PERCENTILE:g})")
+    parser.add_argument("--voxel-divisor", type=float, default=VOXEL_DIVISOR,
+                        help=f"voxel = median depth / this; smaller is coarser (default {VOXEL_DIVISOR:g})")
+    parser.add_argument("--trunc", type=float, default=TRUNC_VOXELS,
+                        help=f"TSDF truncation band in voxels; wider merges more (default {TRUNC_VOXELS:g})")
     parser.add_argument("--smooth", type=int, default=10, help="Taubin smoothing iterations after fusion (0: none)")
     args = parser.parse_args()
-    report = scan(args.video, args.out, args.ceiling, args.desk, args.frames, args.fusion, args.faces,
-                  args.weights, args.conf_percentile, args.smooth)
+    options = dict(conf_percentile=args.conf_percentile, voxel_divisor=args.voxel_divisor,
+                   trunc_voxels=args.trunc, smooth_iterations=args.smooth)
+    if args.input.suffix == ".npz":
+        out = args.out or args.input.parent
+        report = refuse(args.input, out, args.ceiling, args.desk, args.fusion, args.faces, **options)
+    elif args.out is None:
+        parser.error("give an output folder, e.g. meshes/room")
+    else:
+        out = args.out
+        report = scan(args.input, out, args.ceiling, args.desk, args.frames, args.fusion, args.faces,
+                      args.weights, **options)
     print(summary(report))
-    print(f"-> {args.out}/room.glb; view: http://127.0.0.1:8000/viewer.html?dir={args.out}")
+    print(f"-> {out}/room.glb; view: http://127.0.0.1:8000/viewer.html?dir={out}")
 
 
 if __name__ == "__main__":

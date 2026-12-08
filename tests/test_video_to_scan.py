@@ -221,6 +221,45 @@ def test_end_to_end_synthetic_room(scale_from, noise):
     assert v2s.plausibility_warnings(report) == []
 
 
+def synthetic_vggt_result():
+    """Uniform confidence, so every pixel survives the filter: random per-pixel confidence would punch
+    salt-and-pepper holes that lose the desk at any setting (real VGGT confidence is smooth across an image)."""
+    depth, extrinsic, intrinsic = vggt_like_scene()
+    colour = np.full(depth.shape + (3,), 0.6, dtype=np.float32)
+    conf = np.full(depth.shape, 2.0, dtype=np.float32)
+    return {"colour": colour, "depth": depth.astype(np.float32), "conf": conf,
+            "valid": np.ones(depth.shape[1:], bool), "extrinsic": extrinsic, "intrinsic": intrinsic,
+            "stats": {"device": "NVIDIA L4", "peak_gb": 11.9}}
+
+
+def test_save_and_load_vggt_round_trip(tmp_path):
+    result = synthetic_vggt_result()
+    meta = {"source": "room.mov", "candidates": 64, "frames": 16, "ceiling_m": 2.6, "desk_m": None,
+            "timings": {"frames_s": 1.0, "vggt_s": 2.0}}
+    v2s.save_vggt(tmp_path / v2s.VGGT_FILE, result, meta)
+    loaded, loaded_meta = v2s.load_vggt(tmp_path / v2s.VGGT_FILE)
+    assert loaded_meta == meta and loaded["stats"] == result["stats"]
+    for key in ("depth", "conf", "valid", "extrinsic", "intrinsic"):
+        assert np.array_equal(loaded[key], result[key])
+    assert np.allclose(loaded["colour"], result["colour"], atol=0.5 / 255)
+
+
+def test_refuse_reruns_fusion_from_the_npz(tmp_path):
+    """A saved scan re-fuses with new settings and the scan's own scale, without video or GPU."""
+    pytest.importorskip("open3d")
+    meta = {"source": "room.mov", "candidates": 64, "frames": 16, "ceiling_m": 2.6, "desk_m": None,
+            "timings": {"frames_s": 1.0, "vggt_s": 2.0}}
+    v2s.save_vggt(tmp_path / v2s.VGGT_FILE, synthetic_vggt_result(), meta)
+    report = v2s.refuse(tmp_path / v2s.VGGT_FILE, tmp_path / "t8", trunc_voxels=8, conf_percentile=40)
+    assert report["refused_from"] == v2s.VGGT_FILE and report["scaled_from"] == "ceiling"
+    assert report["trunc_voxels"] == 8 and report["conf_percentile"] == 40
+    assert report["desk"] is not None and abs(report["desk"]["height_m"] - DESK_Y) < 0.03
+    assert json.loads((tmp_path / "t8" / "room.json").read_text())["trunc_voxels"] == 8
+    assert "re-fused from vggt.npz" in v2s.summary(report)
+    desk = v2s.refuse(tmp_path / v2s.VGGT_FILE, tmp_path / "desk", desk_m=DESK_Y)  # override the stored scale
+    assert desk["scaled_from"] == "desk"
+
+
 def test_plausibility_warnings():
     assert v2s.plausibility_warnings({"scaled_from": "ceiling", "desk": None})[0].startswith("no desk")
     assert "unusual" in v2s.plausibility_warnings({"scaled_from": "ceiling", "desk": {"height_m": 1.1}})[0]

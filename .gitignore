@@ -6,6 +6,9 @@ data/
 # TotalSegmentator output
 masks/
 
+# VGGT output saved by video_to_scan.py for re-fusing (~100 MB each)
+meshes/**/vggt.npz
+
 # Python
 __pycache__/
 *.py[cod]

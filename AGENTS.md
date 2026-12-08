@@ -18,7 +18,8 @@ The OpenNeuro Project is an experimental space for me to develop skills in build
 - Volume (labels + ventricle distance for trajectory checks): `python export_volume.py masks/<scan>_brain.nii.gz meshes/<sub>_brain/volume --origin meshes/<sub>_brain/origin.json`
 - Electrodes (BIDS iEEG → scene frame + fitted sEEG shafts): `python ieeg.py <sub>_space-<X>_electrodes.tsv meshes/<sub>_brain/electrodes.json --origin meshes/<sub>_brain/origin.json`
 - Trajectory (regions crossed + ventricle margin, scene-frame metres): `python trajectory.py meshes/<sub>_brain/volume --entry x y z --target x y z [--json]`
-- Room scan (VGGT on Modal, L4): `modal run room_modal.py --video data/room/<name>.mov --ceiling <m>` (or `--desk <m>`; one tape-measured height sets the scale) writes `meshes/room/` (`room.glb` for Unity, `scene.glb` + `manifest.json` for the viewer, `room.json`). `--sweep 24,48,72,96` compares frame counts in parallel; `--gpu L40S` if an L4 runs out of memory.
+- Room scan (VGGT on Modal, L4): `modal run room_modal.py --video data/room/<name>.mov --ceiling <m>` (or `--desk <m>`; one tape-measured height sets the scale) writes `meshes/room/` (`room.glb` for Unity, `scene.glb` + `manifest.json` for the viewer, `room.json`, and `vggt.npz`, VGGT's raw output, gitignored). `--sweep 24,48,72,96` compares frame counts in parallel; `--gpu L40S` if an L4 runs out of memory.
+ - Re-fuse without the GPU (CPU, seconds): `modal run room_modal.py --refuse meshes/room --trunc 8 --conf-percentile 60 --voxel-divisor 120 --out meshes/room/t8` reruns fusion, room geometry and output from `vggt.npz` (same scale as the scan unless `--ceiling`/`--desk`). `python video_to_scan.py meshes/room/vggt.npz meshes/room/t8 ...` does the same locally if `open3d` is installed.
 - View: `python3 -m http.server 8000 --bind 127.0.0.1`, then open `http://127.0.0.1:8000/viewer.html?dir=meshes/<folder>`
 - Tests: `python -m pytest -q tests` and `dotnet test unity-tests` (.NET 8 SDK)
 

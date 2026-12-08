@@ -1,0 +1,16 @@
+[
+  {
+    "label": 0,
+    "name": "room",
+    "group": null,
+    "hemisphere": null,
+    "color": null,
+    "vertex_colors": true,
+    "triangles": 300000,
+    "centroid_m": [
+      0.5234,
+      1.2833,
+      -0.7059
+    ]
+  }
+]
