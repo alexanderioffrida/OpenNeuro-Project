@@ -1,6 +1,6 @@
 # 001: Unity manifest loader and name resolver (pure C#)
 
-Status: open
+Status: done (PR #2)
 Needs first: none
 
 ## Goal
