@@ -1,6 +1,6 @@
-# PLAN: room scan → Unity, my brain on the desk, a voice guide, electrode planning
+# PLAN: room scan → Unity, a brain on the desk, a voice guide, electrode planning
 
-**Goal.** Film a room, reconstruct it with VGGT on a Modal GPU, and open it in Unity at metric scale with my own brain (`meshes/sub-01_brain`) sitting life-size on the desk. An ElevenLabs voice agent drives the scene through tools: "show me the hippocampus" → camera turns to it, cortex fades, it's highlighted, the agent explains what it does. It can also set opacity, inflate the cortex, quiz me, and walk me through **stereo-EEG electrode planning**: straight paths from a skull entry point to a target, listing every region crossed and flagging ventricle near-misses. Real implantations from OpenNeuro's BIDS iEEG datasets come later.
+**Goal.** Film a room, reconstruct it with VGGT on a Modal GPU, and open it in Unity at metric scale with the brain of `sub-01` from a public OpenNeuro dataset (`meshes/sub-01_brain`, not my own MRI) sitting life-size on the desk. An ElevenLabs voice agent drives the scene through tools: "show me the hippocampus" → camera turns to it, cortex fades, it's highlighted, the agent explains what it does. It can also set opacity, inflate the cortex, quiz me, and walk me through **stereo-EEG electrode planning**: straight paths from a skull entry point to a target, listing every region crossed and flagging ventricle near-misses. Real implantations from OpenNeuro's BIDS iEEG datasets come later.
 
 **What this is for:** learning VGGT, Modal GPUs, Unity scene setup, voice agents with tools, and working with Devin as a teammate. Educational only, not clinical planning. There's no vessel imaging, and real sEEG planning is driven by avoiding vessels.
 
@@ -70,9 +70,9 @@ Unity runs on my Mac. Cloud sessions and Devin can write and compile-check C#, b
 
 - **Transport:** the official **ElevenLabs Unity SDK** (`io.elevenlabs.agents`, git URL install, Unity 6.3+). It handles mic, playback and client-tool dispatch in-engine. Fallback: Dextra's pattern, a voice window relaying tool calls to Unity over `ws://localhost`. *Unverified:* elevenlabs.io was blocked from the cloud session, so check the install URL and handler signatures in the docs first.
 - **Two kinds of tools:** **client tools** run in Unity (anything that changes the scene). **Server tools** are webhooks to Modal endpoints (heavy compute such as entry-point sweeps, and anything you want logged).
-- **Knowledge base:** `brain_facts.md`, generated from `manifest.json` (my volumes and areas), plus a **reviewed** `region_facts.md` with 2–3 sentences per DKT region and subcortical structure: function, a clinical association, neighbours. Draft with an LLM, then check against a textbook before upload. That's what "explains what the region does" draws on.
+- **Knowledge base:** `brain_facts.md`, generated from `manifest.json` (sub-01's volumes and areas), plus a **reviewed** `region_facts.md` with 2–3 sentences per DKT region and subcortical structure: function, a clinical association, neighbours. Draft with an LLM, then check against a textbook before upload. That's what "explains what the region does" draws on.
 - **Prompt rules:** always call a tool before talking about a structure. Speak in short turns. Volumes come from automated segmentation of one scan. Not medical advice.
-- **Keys:** no API key in Unity or git. Use a public agent while learning, then signed URLs from a Modal endpoint, with the key in a Modal secret. Note: my structure names and volumes get sent to ElevenLabs.
+- **Keys:** no API key in Unity or git. Use a public agent while learning, then signed URLs from a Modal endpoint, with the key in a Modal secret. Note: sub-01's structure names and volumes get sent to ElevenLabs.
 
 **Tool set** (every tool returns a short factual string the agent can say; unknown names return the closest matches):
 
@@ -90,7 +90,7 @@ Unity runs on my Mac. Cloud sessions and Devin can write and compile-check C#, b
 
 Name resolution ("left hippocampus" → `Left-Hippocampus`, "superior frontal" → both `ctx-?h-superiorfrontal`, lobes → DKT groups) lives in **one** pure-C# function with tests (ticket 001).
 
-**Done when:** "show me the hippocampus" makes the camera turn, the cortex fade, the hippocampus pulse, and the agent explain it with my volume.
+**Done when:** "show me the hippocampus" makes the camera turn, the cortex fade, the hippocampus pulse, and the agent explain it with sub-01's volume.
 
 ## Phase 4: Inflate (morph targets)
 
