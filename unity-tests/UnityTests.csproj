@@ -14,6 +14,8 @@
     <!-- The pure C# that Unity also compiles. No UnityEngine references allowed there. -->
     <Compile Include="../unity/Assets/Scripts/Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- ticket 011: the ElevenLabs tool definitions, checked against ToolRouter -->
+    <None Include="../voice/tools.json" Link="voice/tools.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- ticket 005's golden trajectory fixtures, shared with the Python tests -->
     <None Include="../tests/fixtures/trajectories/**" Exclude="../tests/fixtures/trajectories/*.py" Link="trajectories/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

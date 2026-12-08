@@ -1,0 +1,136 @@
+[
+  {
+    "name": "highlight_region",
+    "description": "Point out one brain structure, group or lobe: the camera turns to it, anything in front of it fades, and it pulses. Call this before you talk about any structure. Returns the structure's name, group, hemisphere and volume or area, which you can quote.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "region": {
+          "type": "string",
+          "description": "A structure, group or lobe as the user said it, e.g. 'left hippocampus', 'ventricles', 'frontal lobe'. Pass the user's words; the scene resolves them."
+        }
+      },
+      "required": ["region"]
+    }
+  },
+  {
+    "name": "set_opacity",
+    "description": "Make structures more or less see-through without hiding them, e.g. 'fade the cortex' or 'make the ventricles solid'.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "A structure, group or lobe as the user said it (e.g. 'cortex', 'left thalamus'), or 'all' for the whole brain."
+        },
+        "alpha": {
+          "type": "number",
+          "description": "0 = invisible, 1 = solid. For 'fade' use about 0.2; for 'half' use 0.5."
+        }
+      },
+      "required": ["target", "alpha"]
+    }
+  },
+  {
+    "name": "show",
+    "description": "Make hidden structures visible again, e.g. 'bring back the cerebellum'.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "A structure, group or lobe as the user said it, or 'all' to show everything."
+        }
+      },
+      "required": ["target"]
+    }
+  },
+  {
+    "name": "hide",
+    "description": "Hide structures completely, e.g. 'hide the cortex' to see what is underneath.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "A structure, group or lobe as the user said it, or 'all' to hide everything."
+        }
+      },
+      "required": ["target"]
+    }
+  },
+  {
+    "name": "isolate",
+    "description": "Show only the given structures and hide everything else, e.g. 'show me just the ventricles'. Use reset_scene to bring everything back.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "A structure, group or lobe as the user said it, e.g. 'left hippocampus', 'subcortical', 'temporal lobe'."
+        }
+      },
+      "required": ["target"]
+    }
+  },
+  {
+    "name": "inflate",
+    "description": "Blend the cortex between its folded shape and an inflated, balloon-like shape that shows the regions hidden inside the folds. Use when the user asks to inflate, unfold or deflate the brain.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "0 = normal folded brain, 1 = fully inflated. 'Inflate' means 1, 'deflate' means 0, 'halfway' means 0.5."
+        }
+      },
+      "required": ["amount"]
+    }
+  },
+  {
+    "name": "reset_scene",
+    "description": "Return to the starting view: everything visible and solid, nothing highlighted. Use when the user says reset, start over, or show the whole brain.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "get_scene_state",
+    "description": "Find out what the user is currently looking at: what is visible, faded, hidden and highlighted. Call this when the user says 'this' or 'what am I looking at' and you are not sure what is on screen.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "quiz_start",
+    "description": "Start an anatomy quiz when the user says 'quiz me'. The scene highlights a structure without a label and keeps score; ask the user which structure it is, then pass their reply to quiz_answer. Calling it again starts a new quiz and resets the score.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "description": "Optional: limit the quiz to a group, lobe or structure as the user said it, e.g. 'frontal lobe', 'ventricles', 'subcortical'. Leave it out to quiz on the whole brain."
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "quiz_answer",
+    "description": "Check the user's answer to the current quiz question. Returns whether it was right and the true name, which you then explain briefly before asking whether they want another question.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "guess": {
+          "type": "string",
+          "description": "The structure the user named, in their own words, e.g. 'left hippocampus' or 'thalamus'. Don't correct or complete it."
+        }
+      },
+      "required": ["guess"]
+    }
+  }
+]
