@@ -1,0 +1,11 @@
+{
+  "source": "video.mov",
+  "frames": 48,
+  "ceiling_m": 2.61, "ceiling_found": true, "scaled_from": "ceiling",
+  "desk": {"height_m": 0.74, "center_m": [0.8, 0.74, -1.2], "size_m": [1.4, 0.7], "yaw_deg": 12.0, "area_m2": 0.95},
+  "check": {"desk_height_m": 0.74, "ceiling_height_m": 2.61},
+  "size_m": [4.0, 2.6, 3.0],
+  "warnings": [],
+  "vggt": {"model": "facebook/VGGT-1B", "frames": 48, "conf": [0.5, 1.2]},
+  "transform": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+}
