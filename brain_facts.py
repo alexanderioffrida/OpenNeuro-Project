@@ -262,6 +262,8 @@ def main(argv=None):
     parser.add_argument("out", help="the brain_facts.md to write")
     parser.add_argument("--subject", help="subject shown in the title (default: the manifest's folder without _brain)")
     args = parser.parse_args(argv)
+    if Path(args.out).resolve() == Path(args.manifest).resolve():
+        raise SystemExit(f"{args.out}: refusing to overwrite the input manifest")
 
     try:
         manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))

@@ -153,6 +153,15 @@ def test_cli_refuses_an_empty_manifest(tmp_path):
     assert not (tmp_path / "out.md").exists()
 
 
+def test_cli_refuses_to_overwrite_its_input(tmp_path):
+    path = tmp_path / "manifest.json"
+    path.write_bytes(FIXTURE.read_bytes())
+    r = subprocess.run([sys.executable, str(ROOT / "brain_facts.py"), str(path), str(path)],
+                       capture_output=True, text=True)
+    assert r.returncode != 0 and "overwrite" in r.stderr
+    assert path.read_bytes() == FIXTURE.read_bytes()
+
+
 @pytest.mark.parametrize("body", ['{"name": "x"}', '"x"', "[1]", "{"])
 def test_refuses_non_arrays(tmp_path, body):
     path = tmp_path / "manifest.json"
