@@ -1,0 +1,15 @@
+[
+  {"label": 17, "name": "Left-Hippocampus", "group": "subcortical", "hemisphere": "left", "color": [220, 216, 20, 255], "voxels": 4100, "volume_ml": 4.1, "triangles": 5000, "centroid_m": [0.028, -0.012, -0.02]},
+  {"label": 53, "name": "Right-Hippocampus", "group": "subcortical", "hemisphere": "right", "color": [220, 216, 20, 255], "voxels": 4000, "volume_ml": 4.0, "triangles": 5000, "centroid_m": [-0.028, -0.012, -0.02]},
+  {"label": 10, "name": "Left-Thalamus", "group": "subcortical", "hemisphere": "left", "color": [0, 118, 14, 255], "voxels": 8300, "volume_ml": 8.3, "triangles": 6000, "centroid_m": [0.011, 0.004, -0.015]},
+  {"label": 49, "name": "Right-Thalamus", "group": "subcortical", "hemisphere": "right", "color": [0, 118, 14, 255], "voxels": 8400, "volume_ml": 8.4, "triangles": 6000, "centroid_m": [-0.011, 0.004, -0.015]},
+  {"label": 14, "name": "3rd-Ventricle", "group": "ventricle", "hemisphere": null, "color": [204, 182, 142, 255], "voxels": 1200, "volume_ml": 1.2, "triangles": 2000, "centroid_m": [0.0, 0.0, -0.01]},
+  {"label": 4, "name": "Left-Lateral-Ventricle", "group": "ventricle", "hemisphere": "left", "color": [120, 18, 134, 255], "voxels": 9800, "volume_ml": 9.8, "triangles": 8000, "centroid_m": [0.015, 0.015, -0.005]},
+  {"label": 43, "name": "Right-Lateral-Ventricle", "group": "ventricle", "hemisphere": "right", "color": [120, 18, 134, 255], "voxels": 10000, "volume_ml": 10.0, "triangles": 8000, "centroid_m": [-0.015, 0.015, -0.005]},
+  {"label": 16, "name": "Brain-Stem", "group": "brainstem", "hemisphere": null, "color": [119, 159, 176, 255], "voxels": 23800, "volume_ml": 23.8, "triangles": 9000, "centroid_m": [0.0, -0.03, -0.03]},
+  {"label": 1028, "name": "ctx-lh-superiorfrontal", "group": "cortex", "hemisphere": "left", "color": [20, 220, 160, 255], "triangles": 20000, "centroid_m": [0.012, 0.05, 0.03], "area_cm2": 101.6, "source": "lh.pial"},
+  {"label": 2028, "name": "ctx-rh-superiorfrontal", "group": "cortex", "hemisphere": "right", "color": [20, 220, 160, 255], "triangles": 20000, "centroid_m": [-0.012, 0.05, 0.03], "area_cm2": 98.4, "source": "rh.pial"},
+  {"label": 1035, "name": "ctx-lh-insula", "group": "cortex", "hemisphere": "left", "color": [255, 192, 32, 255], "triangles": 4000, "centroid_m": [0.035, 0.0, 0.0], "area_cm2": 26.3, "source": "lh.pial"},
+  {"label": 1000, "name": "ctx-lh-medialwall", "group": "cortex", "hemisphere": "left", "color": [25, 5, 25, 255], "triangles": 3000, "centroid_m": [0.004, 0.01, -0.01], "area_cm2": 140.0, "source": "lh.pial"},
+  {"label": 2999, "name": "ctx-rh-madeupregion", "group": "cortex", "hemisphere": "right", "color": [1, 2, 3, 255], "triangles": 100, "centroid_m": [-0.03, 0.0, 0.0], "area_cm2": 5.2, "source": "rh.pial"}
+]

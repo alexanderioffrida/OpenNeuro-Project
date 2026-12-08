@@ -148,15 +148,19 @@ The rules are in **AGENTS.md → "Tickets"**, and the tickets are in **`tickets/
 | 005 | Trajectory evaluator, Python reference (`trajectory.py`) | 004 |
 | 006 | Trajectory evaluator in C#, must match 005's golden file | 001, 005 |
 | 007 | Room geometry for our `video_to_scan.py` (`room_geometry.py`) | – |
+| 008 | `room.json` reader + desk anchor in Unity's frame, scale warnings (pure C#) | – |
+| 009 | `brain_facts.md` generator for the agent's knowledge base (`brain_facts.py`) | – |
+| 010 | Quiz state machine (pure C#) | – |
+| 011 | Voice tool definitions (`voice/tools.json`) + router (pure C#) | – |
 
-001–004 and 007 can start now. Review loop: Devin opens a PR → run `/code-review` on it here → I check the result by eye → merge → tick the ticket's status line.
+001–007 are done. 008–011 own separate files and can run in parallel. Review loop: Devin opens a PR → run `/code-review` on it here → I check the result by eye → merge → tick the ticket's status line.
 
 ---
 
 ## Order and parallel tracks
 ```
 me:     P0 film → P1 video_to_scan + VGGT → P2 Unity by hand → P3 voice core → P5 planning UI → P6 implants
-devin:  001, 002, 003, 004, 007 (now)  →  005  →  006
+devin:  001–004, 007  →  005  →  006 (done)  ·  008, 009, 010, 011 (now)
 modal:  frame sweep (P1) · surf for iEEG subjects (P6) · suggest_entries endpoint (P5)
 ```
 

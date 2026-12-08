@@ -1,0 +1,29 @@
+# Unity-generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.vscode/
+.idea/
+.DS_Store
+
+# Copied in by sync_unity.py from meshes/ (generated; regenerate, never edit)
+/Assets/StreamingAssets/meshes/
+/Assets/StreamingAssets/meshes.meta
