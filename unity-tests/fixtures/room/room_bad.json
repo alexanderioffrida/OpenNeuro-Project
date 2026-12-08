@@ -1,0 +1,6 @@
+{
+  "ceiling_m": 2.61, "ceiling_found": true, "scaled_from": "ceiling",
+  "desk": {"height_m": 0.74, "center_m": [1, 2], "size_m": [1.4, 0.7], "yaw_deg": 12.0, "area_m2": 0.95},
+  "check": {"desk_height_m": 0.74},
+  "warnings": []
+}
