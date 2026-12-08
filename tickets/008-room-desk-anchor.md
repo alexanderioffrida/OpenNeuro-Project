@@ -1,6 +1,6 @@
 # 008: Room report reader and desk anchor (pure C#)
 
-Status: open
+Status: done (PR #10)
 Needs first: none
 
 ## Goal

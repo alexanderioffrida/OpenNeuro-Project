@@ -2,8 +2,6 @@
 
 A brain from a public MRI scan, turned into 3D meshes and placed **life-size on a desk** in a 3D scan of a real room, in Unity. Next: a voice guide you can talk to ("show me the hippocampus") and stereo-EEG electrode-path planning.
 
-It's also a testbed for building with AI agents. Most of the code is written by **Claude Code** and **Devin**, working from tickets with exact output formats and tests that must pass before anything merges.
-
 <p align="center">
   <img src="docs/images/brain-surface.png" width="49%" alt="Cortex split into 31 DKT atlas regions per hemisphere">
   <img src="docs/images/brain-deep.png" width="49%" alt="Deep structures with the cortex hidden: ventricles, thalamus, basal ganglia, hippocampus, brainstem, cerebellum">

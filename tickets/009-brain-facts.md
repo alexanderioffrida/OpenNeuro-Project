@@ -1,6 +1,6 @@
 # 009: `brain_facts.md` generator for the voice agent's knowledge base
 
-Status: open
+Status: done (PR #11)
 Needs first: none
 
 ## Goal

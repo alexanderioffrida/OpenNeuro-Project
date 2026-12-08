@@ -1,6 +1,6 @@
 # 010: Quiz state machine (pure C#)
 
-Status: open
+Status: done (PR #12)
 Needs first: none (001 is merged)
 
 ## Goal
